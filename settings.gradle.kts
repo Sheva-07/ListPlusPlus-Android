@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "ListPlusPlus"
+rootProject.name = "ListPlusPlus-public"
 include(":app")
