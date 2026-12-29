@@ -2,15 +2,17 @@
 
 [Deutsch](README.md)
 
+[![Checks](https://github.com/Sheva-07/ListPlusPlus-Android/actions/workflows/checks.yml/badge.svg?branch=master)](https://github.com/Sheva-07/ListPlusPlus-Android/actions/workflows/checks.yml)
+
 An Android app for lists in which an entry can belong to several tags. Lines show what is connected to what. There are also comments with appointments and phone numbers, photos, an agenda, a search and backups as ZIP files.
 
 | Overview | Filter | Entry |
 |---|---|---|
-| ![Overview](docs/screenshots/home.png) | ![Filter](docs/screenshots/filter.png) | ![Entry](docs/screenshots/item.png) |
+| ![Overview](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/HomeScreenshotsKt/Home_0e5f423e_0.png) | ![Filter](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/HomeScreenshotsKt/HomeFiltered_0e5f423e_0.png) | ![Entry](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/ItemScreenshotsKt/Item_0e5f423e_0.png) |
 | **Comment** | **Agenda** | **Search** |
-| ![Comment](docs/screenshots/editor.png) | ![Agenda](docs/screenshots/agenda.png) | ![Search](docs/screenshots/search.png) |
+| ![Comment](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/CommentScreenshotsKt/Comment_0e5f423e_0.png) | ![Agenda](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/AgendaScreenshotsKt/Agenda_0e5f423e_0.png) | ![Search](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/SearchScreenshotsKt/Search_0e5f423e_0.png) |
 
-The user interface is in German. The pictures show invented test data.
+The user interface is in German. The pictures show invented test data and come from the screenshot tests, so they always match the current state. The others are under [All views](#all-views).
 
 ## Technology
 
@@ -21,6 +23,7 @@ The user interface is in German. The pictures show invented test data.
 - Koin, Coil, zip4j
 - Gradle with Kotlin DSL and a version catalog
 - JUnit, Turbine, kotlinx-coroutines-test, Compose UI tests
+- Compose Preview Screenshot Testing, GitHub Actions
 - minSdk 31, targetSdk 37
 
 ## Structure
@@ -70,6 +73,12 @@ The app follows MVVM. `ui` knows `domain` and `data`, `data` knows `domain`, and
 
 Every view model has an abstract class as its API, for example `AgendaViewModelApi` for `AgendaViewModel`. The composables only ask Koin for the API. `di/AppModule.kt` binds the real view model to it, `ui/preview/ScreenPreview.kt` one with invented data. This way Android Studio shows every screen as a Compose preview without the app running. The `@Preview` functions are at the end of each screen's file.
 
+## Screenshot tests
+
+The repository contains a reference image of every view. The tests draw the views again without an emulator and compare them with it. Even a shift by a few pixels makes them fail. A change only reaches master through a pull request in which the screenshot tests, unit tests and lint have passed.
+
+If a view is meant to look different, its reference image is renewed in the same pull request, where GitHub shows both versions side by side. The steps are in [docs/testing.md](docs/testing.md#screenshot-tests) (German).
+
 ## Coroutines and flows
 
 | Task | Solution | Code |
@@ -103,7 +112,65 @@ You need JDK 25 and the Android SDK.
 ```
 
 ```powershell
+.\gradlew.bat :app:testDebugScreenshotTestDefaultTestSuite
+```
+
+```powershell
 .\gradlew.bat :app:connectedDebugAndroidTest
 ```
 
 The device tests run under their own app ID `de.myxes.listplusplus.uitest`, so that an installed List++ and its data stay untouched. More in [docs/testing.md](docs/testing.md) (German).
+
+## All views
+
+The reference images of the screenshot tests, in addition to the six at the top. Behind bottom sheets the tests only draw a grey area.
+
+### Overview
+
+| Add | Menu | Still empty | Saving failed |
+|---|---|---|---|
+| ![Add](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/HomeScreenshotsKt/HomeAddMenu_0e5f423e_0.png) | ![Menu](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/HomeScreenshotsKt/HomeMoreMenu_0e5f423e_0.png) | ![Still empty](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/HomeScreenshotsKt/HomeEmpty_0e5f423e_0.png) | ![Saving failed](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/AppScreenshotsKt/Unsaved_0e5f423e_0.png) |
+| **Loading failed** |  |  |  |
+| ![Loading failed](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/AppScreenshotsKt/LoadFailed_0e5f423e_0.png) |  |  |  |
+
+### Editing entries and tags
+
+| New entry | Rename | Options of an entry | Delete an entry |
+|---|---|---|---|
+| ![New entry](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/EditScreenshotsKt/NewEntry_0e5f423e_0.png) | ![Rename](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/EditScreenshotsKt/RenameEntry_0e5f423e_0.png) | ![Options of an entry](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/EditScreenshotsKt/EntryOptions_0e5f423e_0.png) | ![Delete an entry](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/EditScreenshotsKt/DeleteEntry_0e5f423e_0.png) |
+| **New tag** | **Options of a tag** | **Delete a tag** |  |
+| ![New tag](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/EditScreenshotsKt/NewTag_0e5f423e_0.png) | ![Options of a tag](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/EditScreenshotsKt/TagOptions_0e5f423e_0.png) | ![Delete a tag](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/EditScreenshotsKt/DeleteTag_0e5f423e_0.png) |  |
+
+### Entry
+
+| With photos | Without a comment | Choose tags | Search a tag |
+|---|---|---|---|
+| ![With photos](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/ItemScreenshotsKt/ItemWithPhotos_0e5f423e_0.png) | ![Without a comment](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/ItemScreenshotsKt/ItemWithoutComment_0e5f423e_0.png) | ![Choose tags](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/ItemScreenshotsKt/ItemTags_0e5f423e_0.png) | ![Search a tag](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/ItemScreenshotsKt/ItemTagSearch_0e5f423e_0.png) |
+| **Add a photo** | **View photos** |  |  |
+| ![Add a photo](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/ItemScreenshotsKt/ItemAddPhoto_0e5f423e_0.png) | ![View photos](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/ItemScreenshotsKt/ItemGallery_0e5f423e_0.png) |  |  |
+
+| Entry in landscape |
+|---|
+| ![Entry in landscape](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/ItemScreenshotsKt/ItemWide_1484fb20_0.png) |
+
+### Comment
+
+| Still empty | Insert | Appointment | Phone number |
+|---|---|---|---|
+| ![Still empty](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/CommentScreenshotsKt/CommentEmpty_0e5f423e_0.png) | ![Insert](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/CommentScreenshotsKt/CommentAddMenu_0e5f423e_0.png) | ![Appointment](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/CommentScreenshotsKt/CommentAppointment_0e5f423e_0.png) | ![Phone number](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/CommentScreenshotsKt/CommentPhone_0e5f423e_0.png) |
+| **Leave without saving** |  |  |  |
+| ![Leave without saving](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/CommentScreenshotsKt/CommentUnsaved_0e5f423e_0.png) |  |  |  |
+
+### Agenda and search
+
+| Past appointments | No appointments | Recent searches | No hits |
+|---|---|---|---|
+| ![Past appointments](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/AgendaScreenshotsKt/AgendaPast_0e5f423e_0.png) | ![No appointments](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/AgendaScreenshotsKt/AgendaEmpty_0e5f423e_0.png) | ![Recent searches](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/SearchScreenshotsKt/SearchRecent_0e5f423e_0.png) | ![No hits](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/SearchScreenshotsKt/SearchWithoutHits_0e5f423e_0.png) |
+
+### Backups
+
+| In progress | Ready | Load | Unreadable file |
+|---|---|---|---|
+| ![In progress](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/BackupScreenshotsKt/BackupWorking_0e5f423e_0.png) | ![Ready](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/BackupScreenshotsKt/BackupReady_0e5f423e_0.png) | ![Load](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/BackupScreenshotsKt/BackupLoad_0e5f423e_0.png) | ![Unreadable file](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/BackupScreenshotsKt/BackupUnreadable_0e5f423e_0.png) |
+| **Saving failed** |  |  |  |
+| ![Saving failed](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/BackupScreenshotsKt/BackupExportFailed_0e5f423e_0.png) |  |  |  |

@@ -46,18 +46,22 @@ import de.myxes.listplusplus.ui.components.ListSheet
 import de.myxes.listplusplus.ui.components.OutlinedPill
 import de.myxes.listplusplus.ui.theme.ListColors
 
-/** Choose the tags of an entry. Existing and new tags stay local until the selection is saved. */
+/**
+ * Choose the tags of an entry. Existing and new tags stay local until the selection is saved.
+ * With an [initialQuery] the sheet starts with searching for it, for the previews.
+ */
 @Composable
 fun TagSheet(
     assigned: Set<String>,
     all: List<TagSummary>,
     onSave: (tagIds: Set<String>, newNames: Set<String>) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    initialQuery: String? = null
 ) {
     var selected by rememberSaveable { mutableStateOf(assigned.toList()) }
     var created by rememberSaveable { mutableStateOf(emptyList<String>()) }
-    var searching by rememberSaveable { mutableStateOf(false) }
-    var query by rememberSaveable { mutableStateOf("") }
+    var searching by rememberSaveable { mutableStateOf(initialQuery != null) }
+    var query by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }
 
     fun showSelection() {
         searching = false

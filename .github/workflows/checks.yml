@@ -1,0 +1,58 @@
+name: Checks
+
+# Both jobs have to pass before a pull request can be merged into master.
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Unit tests and lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: gradle
+      - run: ./gradlew :app:testDebugUnitTest :app:lintDebug --continue
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: test-and-lint-report
+          path: app/build/reports
+
+  screenshots:
+    name: Screenshots
+    # The reference images are recorded on Windows. Other systems may draw them slightly differently.
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: gradle
+      - run: .\gradlew.bat :app:testDebugScreenshotTestDefaultTestSuite
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: screenshot-report
+          # The report looks for its images from the project folder on. README.md keeps that structure in the archive.
+          path: |
+            README.md
+            app/src/screenshotTestDefaultDebug/reference
+            app/build/reports/tests
+            app/build/intermediates/debug/testDebugScreenshotTestDefaultTestSuite/results

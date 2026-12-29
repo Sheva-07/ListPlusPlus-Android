@@ -66,6 +66,7 @@ import de.myxes.listplusplus.ui.item.photos.StoredPhoto
 import de.myxes.listplusplus.ui.item.photos.rememberAddPhoto
 import de.myxes.listplusplus.ui.preview.ScreenPreview
 import de.myxes.listplusplus.ui.theme.ListColors
+import de.myxes.listplusplus.ui.theme.LocalClock
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
@@ -299,7 +300,7 @@ private val cardDate = DateTimeFormatter.ofPattern("EEE, d. MMMM", Locale.GERMAN
 
 @Composable
 private fun distance(day: LocalDate): String {
-    val days = ChronoUnit.DAYS.between(LocalDate.now(), day).toInt()
+    val days = ChronoUnit.DAYS.between(LocalDate.now(LocalClock.current), day).toInt()
     return when {
         days <= 0 -> stringResource(R.string.today)
         days == 1 -> stringResource(R.string.tomorrow)
@@ -377,11 +378,11 @@ private fun PageNavigation(state: ItemUiState, onSelect: (Int) -> Unit) {
 
 @Preview
 @Composable
-private fun ItemPreview() = ScreenPreview {
+internal fun ItemPreview() = ScreenPreview {
     ItemScreen(onBack = {}, onEditComment = {}, onOpenTag = {})
 }
 
 /** From 600 dp on, the comment is next to the photo instead of below it. */
 @Preview(widthDp = 800, heightDp = 400)
 @Composable
-private fun WideItemPreview() = ItemPreview()
+internal fun WideItemPreview() = ItemPreview()

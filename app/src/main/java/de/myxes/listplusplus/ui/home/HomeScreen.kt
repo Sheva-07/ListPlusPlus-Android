@@ -73,13 +73,18 @@ import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.dsl.module
 
+/** The menus of the overview. */
+enum class HomeMenu { ADD, MORE }
+
+/** [openMenu] is the menu that is open at first, for the previews. */
 @Composable
 fun HomeScreen(
     onOpenItem: (String) -> Unit,
     onOpenAgenda: () -> Unit,
     onOpenSearch: () -> Unit,
     model: HomeViewModelApi = koinViewModel(),
-    edit: EditViewModelApi = koinViewModel()
+    edit: EditViewModelApi = koinViewModel(),
+    openMenu: HomeMenu? = null
 ) {
     val state = model.state.collectAsStateWithLifecycle().value ?: return
     val scope = rememberCoroutineScope()
@@ -89,7 +94,7 @@ fun HomeScreen(
     val openSwipes = remember { OpenSwipes() }
     LaunchedEffect(state) { openSwipes.keepShown(state) }
     val dialogs = rememberEditDialogState()
-    var menuExpanded by rememberSaveable { mutableStateOf(false) }
+    var menuExpanded by rememberSaveable { mutableStateOf(openMenu == HomeMenu.ADD) }
     val backup = rememberBackupActions()
     val messages = remember { SnackbarHostState() }
     val moved = stringResource(R.string.entry_moved)
@@ -139,7 +144,7 @@ fun HomeScreen(
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
-            HomeTopBar(state, backup, model::onEvent, onOpenAgenda)
+            HomeTopBar(state, backup, model::onEvent, onOpenAgenda, menuOpen = openMenu == HomeMenu.MORE)
             if (state.activeTags.isNotEmpty()) {
                 FilterBar(
                     state.activeTags,
@@ -202,7 +207,8 @@ private fun HomeTopBar(
     state: InventoryState,
     backup: BackupActions,
     onEvent: (HomeEvent) -> Unit,
-    onOpenAgenda: () -> Unit
+    onOpenAgenda: () -> Unit,
+    menuOpen: Boolean
 ) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(start = 16.dp, end = 4.dp),
@@ -238,7 +244,7 @@ private fun HomeTopBar(
             )
         }
         Box {
-            var expanded by remember { mutableStateOf(false) }
+            var expanded by remember { mutableStateOf(menuOpen) }
             ListIconButton(R.drawable.ic_more, stringResource(R.string.more_options), { expanded = true })
             DropdownMenu(expanded, { expanded = false }) {
                 fun close(action: () -> Unit): () -> Unit = {
@@ -295,12 +301,12 @@ private fun FilterBar(tags: List<TagSummary>, onRemove: (String) -> Unit, onOpti
 
 @Preview
 @Composable
-private fun HomePreview() = ScreenPreview {
+internal fun HomePreview() = ScreenPreview {
     HomeScreen(onOpenItem = {}, onOpenAgenda = {}, onOpenSearch = {})
 }
 
 @Preview
 @Composable
-private fun FilteredHomePreview() = ScreenPreview(module { single { previewInventory(filter = "Urlaub") } }) {
+internal fun FilteredHomePreview() = ScreenPreview(module { single { previewInventory(filter = "Urlaub") } }) {
     HomeScreen(onOpenItem = {}, onOpenAgenda = {}, onOpenSearch = {})
 }

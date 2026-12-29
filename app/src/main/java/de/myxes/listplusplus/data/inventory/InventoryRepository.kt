@@ -15,7 +15,8 @@ import de.myxes.listplusplus.domain.model.TagSummary
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import java.time.LocalDate
+import java.time.Clock
+import java.time.LocalDateTime
 
 /**
  * The one inventory all screens work on. Owns the mutable domain model and publishes it
@@ -23,6 +24,7 @@ import java.time.LocalDate
  */
 class InventoryRepository(
     private val saves: SaveQueue,
+    private val clock: Clock = Clock.systemDefaultZone(),
     private val onTagChosen: (String) -> Unit = {}
 ) {
     private val _state = MutableStateFlow<InventoryState?>(null)
@@ -83,7 +85,7 @@ class InventoryRepository(
     }
 
     fun agenda(period: Period): List<AppointmentRow> =
-        filter?.let { appointments(it.inventory.items, period) }.orEmpty()
+        filter?.let { appointments(it.inventory.items, period, LocalDateTime.now(clock)) }.orEmpty()
 
     // Entries
 
@@ -262,7 +264,8 @@ class InventoryRepository(
             active = this in active,
             colorIndex = colors.getValue(id)
         )
-        val tomorrow = LocalDate.now().plusDays(1)
+        val now = LocalDateTime.now(clock)
+        val tomorrow = now.toLocalDate().plusDays(1)
         _state.value = InventoryState(
             revision = ++revision,
             activeTags = active.map { it.summary() },
@@ -271,7 +274,7 @@ class InventoryRepository(
             items = filter.visible().map { EntrySummary(it.id, it.name) },
             totalCount = inventory.items.size,
             showConnections = showConnections,
-            appointmentSoon = appointments(inventory.items, Period.UPCOMING).any { !it.slot.date.isAfter(tomorrow) }
+            appointmentSoon = appointments(inventory.items, Period.UPCOMING, now).any { !it.slot.date.isAfter(tomorrow) }
         )
     }
 }

@@ -41,6 +41,7 @@ import de.myxes.listplusplus.ui.components.ListIconButton
 import de.myxes.listplusplus.ui.preview.PreviewAgendaViewModel
 import de.myxes.listplusplus.ui.preview.ScreenPreview
 import de.myxes.listplusplus.ui.theme.ListColors
+import de.myxes.listplusplus.ui.theme.LocalClock
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
@@ -57,6 +58,7 @@ fun AgendaScreen(
     model: AgendaViewModelApi = koinViewModel()
 ) {
     val state by model.uiState.collectAsStateWithLifecycle()
+    val today = LocalDate.now(LocalClock.current)
     Column(Modifier.fillMaxSize()) {
         // The header sits where it does on the other screens, only the content is inset further.
         Row(Modifier.heightIn(min = 64.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -96,8 +98,8 @@ fun AgendaScreen(
                 var last: String? = null
                 for ((index, row) in state.rows.withIndex()) {
                     val day = row.slot.date
-                    val key = heading(day)
-                    if (key != last) item("heading$index") { Heading(day) }
+                    val key = heading(day, today)
+                    if (key != last) item("heading$index") { Heading(day, today) }
                     last = key
                     item("row$index") { Card(row) { onOpenItem(row.itemId) } }
                 }
@@ -107,8 +109,7 @@ fun AgendaScreen(
 }
 
 /** Identifies the group a day belongs to. */
-private fun heading(day: LocalDate): String {
-    val today = LocalDate.now()
+private fun heading(day: LocalDate, today: LocalDate): String {
     val weekEnd = today.with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY))
     return when {
         day == today -> "today"
@@ -125,13 +126,13 @@ private val weekday = DateTimeFormatter.ofPattern("EE", Locale.GERMANY)
 private val clock = DateTimeFormatter.ofPattern("HH:mm")
 
 @Composable
-private fun Heading(day: LocalDate) {
-    val label = when (heading(day)) {
+private fun Heading(day: LocalDate, today: LocalDate) {
+    val label = when (heading(day, today)) {
         "today" -> stringResource(R.string.today_heading)
         "tomorrow" -> stringResource(R.string.tomorrow_heading)
         "yesterday" -> stringResource(R.string.yesterday)
         "week" -> stringResource(R.string.this_week)
-        else -> day.format(if (day.year == LocalDate.now().year) month else monthYear)
+        else -> day.format(if (day.year == today.year) month else monthYear)
     }
     Text(
         label,
@@ -196,13 +197,13 @@ private fun Card(row: AppointmentRow, onClick: () -> Unit) {
 
 @Preview
 @Composable
-private fun AgendaPreview() = ScreenPreview {
+internal fun AgendaPreview() = ScreenPreview {
     AgendaScreen(onBack = {}, onOpenItem = {})
 }
 
 @Preview
 @Composable
-private fun PastAgendaPreview() = ScreenPreview(
+internal fun PastAgendaPreview() = ScreenPreview(
     module { viewModel<AgendaViewModelApi> { PreviewAgendaViewModel(get(), Period.PAST) } }
 ) {
     AgendaScreen(onBack = {}, onOpenItem = {})

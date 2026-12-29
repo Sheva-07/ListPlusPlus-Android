@@ -27,6 +27,7 @@ import de.myxes.listplusplus.R
 import de.myxes.listplusplus.ui.components.DialogButton
 import de.myxes.listplusplus.ui.components.OptionsSheet
 import de.myxes.listplusplus.ui.components.SheetOption
+import de.myxes.listplusplus.ui.theme.LocalClock
 import org.koin.compose.viewmodel.koinViewModel
 import java.io.File
 import java.time.LocalDate
@@ -60,7 +61,7 @@ fun rememberBackupActions(model: BackupViewModelApi = koinViewModel()): BackupAc
 
     BackupDialogs(state, model, ::chooseDestination)
 
-    val pattern = if (lastBackup?.year == LocalDate.now().year) "dd.MM." else "dd.MM.yyyy"
+    val pattern = if (lastBackup?.year == LocalDate.now(LocalClock.current).year) "dd.MM." else "dd.MM.yyyy"
     return BackupActions(
         lastBackup = lastBackup?.format(DateTimeFormatter.ofPattern(pattern)),
         create = { model.onEvent(BackupEvent.Create) },
