@@ -82,4 +82,14 @@ class AppViewModelTest {
         assertFalse(inventory.isLoaded)
         assertNull(inventory.state.value)
     }
+
+    /** Android may close the old activity only after the new one has started. */
+    @Test fun reopeningTheAppSurvivesTheLateEndOfThePreviousOne() = runTest {
+        val previous = ViewModelStore()
+        previous.put("app", model())
+        val model = AppViewModel(inventory, SettingsRepository(MemoryPreferences()))
+        previous.clear()
+        assertTrue(model.loaded.value)
+        assertEquals(listOf("Hemd", "Handtuch"), inventory.state.value!!.items.map { it.name })
+    }
 }

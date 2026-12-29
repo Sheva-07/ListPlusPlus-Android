@@ -31,7 +31,9 @@ class AppViewModel(
 
     init {
         settings.tagUses.onEach(inventory::updateTagUses).launchIn(viewModelScope)
-        load()
+        // Not only at the start: if the app is closed and reopened at once, the previous view model
+        // may forget the inventory when this one is already using it.
+        inventory.state.onEach { if (it == null) load() }.launchIn(viewModelScope)
     }
 
     override fun load() {
