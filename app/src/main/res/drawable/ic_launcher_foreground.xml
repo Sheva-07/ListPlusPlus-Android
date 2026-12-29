@@ -1,0 +1,11 @@
+<!-- Two tags on the left, joined by lines to the entries on the right. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:strokeColor="@color/ink" android:strokeWidth="2.6" android:strokeLineCap="round"
+        android:pathData="M37,45C46,45 46,38 55,38M37,45C46,45 46,54 55,54M37,63C46,63 46,54 55,54M37,63C46,63 46,70 55,70" />
+    <path android:fillColor="@color/ink"
+        android:pathData="M37,45m-5.5,0a5.5,5.5 0,1 0,11 0a5.5,5.5 0,1 0,-11 0M37,63m-5.5,0a5.5,5.5 0,1 0,11 0a5.5,5.5 0,1 0,-11 0" />
+    <path android:strokeColor="@color/ink" android:strokeWidth="8" android:strokeLineCap="round"
+        android:pathData="M58,38H75M58,54H75M58,70H75" />
+</vector>

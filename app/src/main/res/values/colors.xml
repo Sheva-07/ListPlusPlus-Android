@@ -1,0 +1,6 @@
+<resources>
+    <!-- Only the colors the vector drawables refer to. All others are in ui/theme. -->
+    <color name="ink">#19354D</color>
+    <color name="brand">@color/ink</color>
+    <color name="home_add">#155680</color>
+</resources>

@@ -1,0 +1,40 @@
+# Android Studio / IntelliJ
+.idea/
+*.iml
+
+# Gradle / Kotlin build state
+.gradle/
+.kotlin/
+build/
+*/build/
+out/
+
+# Local SDK path
+local.properties
+
+# Native build artifacts
+.externalNativeBuild/
+.cxx/
+
+# Generated artifacts
+captures/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs and JVM crash dumps
+*.log
+hs_err_pid*
+replay_pid*
+
+# Keep local Android artifacts and credentials out of Git
+*.apk
+output.json
+*.jks
+*.keystore
+google-services.json
+*.hprof
+misc.xml
+deploymentTargetDropDown.xml
+render.experimental.xml

@@ -1,0 +1,198 @@
+<resources>
+    <string name="app_name">List++</string>
+
+    <!-- Common -->
+    <string name="save">Speichern</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="close">Schließen</string>
+    <string name="back">Zurück</string>
+    <string name="delete">Löschen</string>
+    <string name="rename">Umbenennen</string>
+    <string name="remove">Entfernen</string>
+    <string name="retry">Erneut versuchen</string>
+    <string name="add">Hinzufügen</string>
+    <string name="close_menu">Menü schließen</string>
+    <string name="more_options">Optionen</string>
+    <plurals name="entries">
+        <item quantity="one">%d Eintrag</item>
+        <item quantity="other">%d Einträge</item>
+    </plurals>
+    <plurals name="photos">
+        <item quantity="one">%d Foto</item>
+        <item quantity="other">%d Fotos</item>
+    </plurals>
+
+    <!-- Home -->
+    <string name="appointments">Termine</string>
+    <string name="appointments_soon">Termine, heute oder morgen steht ein Termin an</string>
+    <string name="connection_lines">Verbindungslinien</string>
+    <string name="backup_create">Sicherung erstellen</string>
+    <string name="backup_create_last">Sicherung erstellen  ·  zuletzt %s</string>
+    <string name="backup_load">Sicherung laden</string>
+    <string name="search_all">Alles durchsuchen …</string>
+    <plurals name="shown_of_total">
+        <item quantity="one">%1$d von %2$d Eintrag</item>
+        <item quantity="other">%1$d von %2$d Einträgen</item>
+    </plurals>
+    <string name="tag_column">Tags</string>
+    <string name="entry_column">Einträge</string>
+    <string name="empty_tags">Keine Tags</string>
+    <string name="empty_entries">Keine Einträge</string>
+    <string name="empty_tag">„%s“ ist noch leer.</string>
+    <string name="empty_intersection">Kein Eintrag hat alle gewählten Tags.</string>
+    <string name="empty_assign">Einträge zuordnen</string>
+    <string name="create_entry">Eintrag</string>
+    <string name="create_tag">Tag</string>
+    <string name="remove_filter">Filter entfernen: %s</string>
+    <string name="delete_named">Löschen: %s</string>
+    <string name="rename_named">Umbenennen: %s</string>
+    <string name="entry_moved">Eintrag verschoben</string>
+    <string name="undo">Rückgängig</string>
+    <string name="load_failed">Inventar konnte nicht geladen werden. Die Daten bleiben unverändert.</string>
+    <string name="unsaved">Änderungen sind noch nicht gespeichert.</string>
+
+    <!-- Names, options and deletion -->
+    <string name="new_tag">Neuer Tag</string>
+    <string name="rename_tag">Tag umbenennen</string>
+    <string name="new_entry">Neuer Eintrag</string>
+    <string name="rename_entry">Eintrag umbenennen</string>
+    <string name="name">Name</string>
+    <string name="name_missing">Bitte einen Namen eingeben.</string>
+    <string name="name_taken">„%s“ gibt es schon. Bitte anderen Namen wählen.</string>
+    <string name="namesake">„%s“ gibt es schon.</string>
+    <string name="namesake_in">„%1$s“ gibt es schon in %2$s.</string>
+    <string name="create_anyway">Trotzdem neu anlegen?</string>
+    <string name="rename_anyway">Trotzdem so umbenennen?</string>
+    <string name="create_new">Neu anlegen</string>
+    <string name="inherited_tags">Wird in diesen Tags angelegt</string>
+    <string name="do_not_assign">%s nicht zuweisen</string>
+    <string name="tag_subtitle">Tag · %s</string>
+    <string name="delete_tag">Tag löschen</string>
+    <string name="add_photo">Foto hinzufügen</string>
+    <string name="remove_from_tag">Aus „%s“ entfernen</string>
+    <string name="delete_tag_question">Tag „%s“ löschen?</string>
+    <string name="delete_tag_detail">Die Einträge bleiben erhalten.</string>
+    <string name="disappears_from">Verschwindet aus %s.</string>
+    <string name="and">%1$s und %2$s</string>
+    <string name="delete_question">„%s“ löschen?</string>
+
+    <!-- Entry -->
+    <string name="first_tag">＋ Tag</string>
+    <string name="more_tags">＋</string>
+    <string name="open_list">Liste öffnen: %s</string>
+    <string name="tags_change">Tags hinzufügen oder entfernen</string>
+    <string name="rename_hint">%s, umbenennen</string>
+    <string name="previous_entry">Vorheriger Eintrag: %s</string>
+    <string name="next_entry">Nächster Eintrag: %s</string>
+    <string name="page_position">Eintrag %1$d von %2$d</string>
+    <string name="created_on">Erstellt am %s</string>
+    <string name="next_appointment">Nächster Termin · %s</string>
+    <string name="today">heute</string>
+    <string name="tomorrow">morgen</string>
+    <plurals name="in_days">
+        <item quantity="one">in %d Tag</item>
+        <item quantity="other">in %d Tagen</item>
+    </plurals>
+    <plurals name="in_weeks">
+        <item quantity="one">in %d Woche</item>
+        <item quantity="other">in %d Wochen</item>
+    </plurals>
+    <plurals name="in_months">
+        <item quantity="one">in %d Monat</item>
+        <item quantity="other">in %d Monaten</item>
+    </plurals>
+    <string name="open_photos">Fotos öffnen</string>
+    <string name="add_comment_hint">Kommentar hinzufügen …</string>
+    <string name="photo_for">Foto für „%s“</string>
+    <string name="take_photo">Foto aufnehmen</string>
+    <string name="choose_photo">Aus Galerie auswählen</string>
+    <string name="more_photos">+ Foto</string>
+    <string name="remove_photo_question">Foto vom Eintrag entfernen?</string>
+    <string name="remove_photo_detail">Die Bilddatei bleibt erhalten.</string>
+    <plurals name="photos_added">
+        <item quantity="one">Foto hinzugefügt</item>
+        <item quantity="other">%d Fotos hinzugefügt</item>
+    </plurals>
+    <string name="photo_failed">Foto konnte nicht gespeichert werden</string>
+    <string name="no_app_found">Keine passende App zum Öffnen gefunden.</string>
+    <string name="no_photo_access">Kein Zugriff auf die Bilder.</string>
+
+    <!-- Tag selection -->
+    <string name="choose_tags">Tags wählen</string>
+    <string name="add_tag">Tag hinzufügen</string>
+    <string name="no_tags_selected">Keine Tags ausgewählt</string>
+    <string name="tag_search_hint">Tag suchen oder neu anlegen</string>
+    <string name="tag_search_help">Namen eingeben, um einen Tag zu finden oder anzulegen.</string>
+    <string name="remove_named">%s entfernen</string>
+    <string name="already_selected">✓ %s · ausgewählt</string>
+    <string name="add_named">＋ %s</string>
+    <string name="create_named">＋ „%s“ anlegen</string>
+
+    <!-- Comment -->
+    <string name="write_comment">Kommentar schreiben …</string>
+    <string name="phone">Telefon</string>
+    <string name="appointment">Termin</string>
+    <string name="insert_phone">Telefonnummer einfügen</string>
+    <string name="number">Nummer</string>
+    <string name="insert">Einfügen</string>
+    <string name="save_comment_question">Kommentar speichern?</string>
+    <string name="comment_changed">Du hast den Kommentar zu „%s“ geändert.</string>
+    <string name="keep_writing">Weiter schreiben</string>
+    <string name="discard_changes">Änderungen verwerfen</string>
+    <string name="delete_appointment_question">Zugehörigen Termin löschen?</string>
+    <string name="time">Uhrzeit</string>
+    <string name="hours">Stunden</string>
+    <string name="minutes">Minuten</string>
+    <string name="repeat_yearly">Jedes Jahr wiederholen</string>
+    <string name="yearly">Jährlich</string>
+
+    <!-- Agenda -->
+    <string name="period_upcoming">Bevorstehend</string>
+    <string name="period_past">Vergangen</string>
+    <string name="period_all">Alle</string>
+    <string name="no_upcoming">Keine bevorstehenden Termine</string>
+    <string name="no_past">Keine vergangenen oder erledigten Termine.</string>
+    <string name="no_appointments">Noch keine Termine</string>
+    <string name="appointment_help">Schreib Datum und Uhrzeit wie 20.11.2028 10:00 in den Kommentar oder wähle über das Plus „Termin“.</string>
+    <string name="yesterday">Gestern</string>
+    <string name="today_heading">Heute</string>
+    <string name="tomorrow_heading">Morgen</string>
+    <string name="this_week">Diese Woche</string>
+    <string name="clock_time">%s Uhr</string>
+    <string name="completed">erledigt</string>
+
+    <!-- Search -->
+    <string name="close_search">Suche schließen</string>
+    <string name="search_hint">Einträge, Tags und Kommentare</string>
+    <string name="clear_search">Suchtext löschen</string>
+    <string name="entries_heading">Einträge</string>
+    <string name="tags_heading">Tags</string>
+    <string name="comments_heading">Kommentare</string>
+    <string name="no_hits">Keine Treffer</string>
+    <string name="recent_searches">Zuletzt gesucht</string>
+    <plurals name="show_all">
+        <item quantity="one">%d anzeigen</item>
+        <item quantity="other">Alle %d anzeigen</item>
+    </plurals>
+
+    <!-- Backup -->
+    <string name="backup_working">Sicherung wird verarbeitet und geprüft …</string>
+    <string name="backup_ready_title">Wohin mit der Sicherung?</string>
+    <string name="backup_ready_detail">Noch nicht gespeichert. Die ZIP-Datei ist unverschlüsselt, wähle deshalb einen vertrauenswürdigen Ort.</string>
+    <string name="share">Teilen …</string>
+    <string name="save_as">Speichern unter …</string>
+    <string name="share_backup">Sicherung teilen</string>
+    <string name="backup_saved">Sicherung gespeichert</string>
+    <string name="export_failed_title">Sicherung nicht gespeichert</string>
+    <string name="export_failed_detail">Die ZIP-Datei konnte hier nicht gespeichert werden. Wähle einen anderen Speicherort.</string>
+    <string name="other_place">Anderen Ort wählen</string>
+    <string name="backup_missing_photo">Backup abgebrochen. Ein Foto fehlt oder ist nicht lesbar.</string>
+    <string name="backup_failed">Backup fehlgeschlagen. Bitte den Speicherplatz prüfen.</string>
+    <string name="load_backup_question">Sicherung laden?</string>
+    <string name="load_backup_detail">Die Sicherung enthält %1$d Einträge, %2$d Tags und %3$d Fotos.\n\nSie ersetzt das aktuelle Inventar (%4$d Einträge). Der bisherige Stand bleibt als ältere Version in der App erhalten.</string>
+    <string name="load">Laden</string>
+    <string name="restored">Sicherung wiederhergestellt</string>
+    <string name="restore_failed_title">Laden nicht möglich</string>
+    <string name="restore_unreadable">Dein Inventar bleibt unverändert.\n\nDie Datei konnte nicht als List++-Sicherung gelesen werden.</string>
+    <string name="restore_write_failed">Dein Inventar bleibt unverändert.\n\nBitte prüfe die Datei und den freien Speicherplatz.</string>
+</resources>
