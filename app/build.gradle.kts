@@ -75,6 +75,13 @@ android {
     }
 }
 
+// On a German system the renderer draws the lines of the icons too thin, on an English one they are right.
+// With a fixed language the images are the same on every computer.
+tasks.withType<Test>().matching { "ScreenshotTest" in it.name }.configureEach {
+    systemProperty("user.language", "en")
+    systemProperty("user.country", "US")
+}
+
 composeCompiler {
     stabilityConfigurationFiles.add(layout.projectDirectory.file("compose-stability.conf"))
 }
