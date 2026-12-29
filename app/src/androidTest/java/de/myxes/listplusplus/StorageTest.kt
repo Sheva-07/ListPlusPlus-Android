@@ -4,15 +4,13 @@ import android.graphics.Bitmap
 import androidx.core.net.toUri
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import de.myxes.listplusplus.data.BackupRepository
-import de.myxes.listplusplus.data.BackupSummary
-import de.myxes.listplusplus.data.InventoryCodec
-import de.myxes.listplusplus.data.InventorySession
-import de.myxes.listplusplus.data.PhotoStorage
-import de.myxes.listplusplus.data.PrivateInventory
-import de.myxes.listplusplus.data.readablePhotos
-import de.myxes.listplusplus.domain.Category
-import de.myxes.listplusplus.domain.Item
+import de.myxes.listplusplus.data.backup.BackupRepository
+import de.myxes.listplusplus.data.backup.BackupSummary
+import de.myxes.listplusplus.data.inventory.InventoryFiles
+import de.myxes.listplusplus.data.inventory.InventoryJson
+import de.myxes.listplusplus.data.inventory.SaveQueue
+import de.myxes.listplusplus.data.photos.PhotoStorage
+import de.myxes.listplusplus.domain.model.Inventory
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
@@ -30,10 +28,10 @@ import java.io.File
 class StorageTest {
     private val context = ApplicationProvider.getApplicationContext<TestApplication>()
     private val folder = File(context.cacheDir, "storage-test").apply { deleteRecursively(); mkdirs() }
-    private val inventory = PrivateInventory(File(folder, "inventory"))
+    private val storage = InventoryFiles(File(folder, "inventory"))
     private val scope = CoroutineScope(Dispatchers.Default)
     private val photos = PhotoStorage(context)
-    private val backups = BackupRepository(context, InventorySession(inventory, scope))
+    private val backups = BackupRepository(context, SaveQueue(storage, scope))
     private val created = mutableListOf<File>()
 
     @After fun cleanUp() {
@@ -52,10 +50,10 @@ class StorageTest {
         val taken = picture()
         val stored = photos.import(listOf(photos.shareableUri(taken))).single()
         created += File(stored)
-        val root = Category.inventory()
-        root.assign(Item("Kamera", root).apply { photoPathList += stored }, listOf(Category("Urlaub", root)))
-        val snapshot = InventoryCodec.encode(root)
-        inventory.save(snapshot)
+        val inventory = Inventory()
+        inventory.createItem("Kamera", listOf(inventory.createTag("Urlaub"))).photoPathList += stored
+        val snapshot = InventoryJson.write(inventory)
+        storage.save(snapshot)
 
         val archive = backups.create(snapshot).also { created += it }
         val exported = File(folder, "export.zip")
@@ -63,13 +61,13 @@ class StorageTest {
         val received = backups.receive(exported.toUri())
         assertEquals(BackupSummary(items = 1, tags = 1, photos = 1), backups.summarize(received))
 
-        val restored = backups.restore(received).allItems.single()
-        val photo = readablePhotos(restored.photoPathList).single().value
+        val restored = backups.restore(received).items.single()
+        val photo = photos.readable(restored.photoPathList).single().value
         created += photo
         created += checkNotNull(photo.parentFile)
         assertNotEquals(stored, photo.path)
         assertArrayEquals(taken.readBytes(), photo.readBytes())
-        assertEquals("Kamera", inventory.load().allItems.single().name)
+        assertEquals("Kamera", storage.load().items.single().name)
         // The version from before the restore is still there.
         assertEquals(2, File(folder, "inventory").listFiles { file -> file.extension == "json" }?.size)
     }

@@ -6,9 +6,9 @@ import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import de.myxes.listplusplus.data.InventoryCodec
-import de.myxes.listplusplus.domain.Category
-import de.myxes.listplusplus.domain.Item
+import de.myxes.listplusplus.data.inventory.InventoryJson
+import de.myxes.listplusplus.domain.logic.comment
+import de.myxes.listplusplus.domain.model.Inventory
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -45,9 +45,9 @@ class InventoryUiTest {
         screen.onActivity { it.onBackPressedDispatcher.onBackPressed() }
     }
 
-    private fun entryNames() = storage.saved().allItems.map { it.name }
-    private fun tagsOf(name: String) = storage.saved().let { root ->
-        root.memberships(root.allItems.single { it.name == name }).map { it.name }
+    private fun entryNames() = storage.saved().items.map { it.name }
+    private fun tagsOf(name: String) = storage.saved().let { inventory ->
+        inventory.tagsOf(inventory.items.single { it.name == name }).map { it.name }
     }
 
     private fun waitForSave(condition: () -> Boolean) =
@@ -152,9 +152,9 @@ class InventoryUiTest {
 
     @Test fun holdingAnEntryBelowTheListScrollsIt() {
         screen.close()
-        val root = Category.inventory()
-        repeat(40) { Item("Eintrag $it", root) }
-        storage.snapshot = InventoryCodec.encode(root)
+        val inventory = Inventory()
+        repeat(40) { inventory.createItem("Eintrag $it") }
+        storage.snapshot = InventoryJson.write(inventory)
         launch()
         val list = compose.onNodeWithTag("entryList").fetchSemanticsNode().boundsInRoot
         val from = entry("Eintrag 1").fetchSemanticsNode().boundsInRoot.center
@@ -209,7 +209,7 @@ class InventoryUiTest {
         compose.onNodeWithTag("comment").performClick()
         compose.onNodeWithTag("draft").performTextInput("20.11.2099 10:00 Kontrolle")
         click("Speichern")
-        waitForSave { storage.saved().allItems.single { it.name == "Zahnarzt" }.comment.endsWith("Kontrolle") }
+        waitForSave { storage.saved().items.single { it.name == "Zahnarzt" }.comment.endsWith("Kontrolle") }
         compose.onNodeWithText("20.11.2099 10:00 Kontrolle").assertIsDisplayed()
         back()
         press("Termine")

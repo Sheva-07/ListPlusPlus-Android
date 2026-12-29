@@ -53,17 +53,21 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.myxes.listplusplus.R
 import de.myxes.listplusplus.ui.components.DialogButton
 import de.myxes.listplusplus.ui.components.ListIconButton
-import de.myxes.listplusplus.ui.home.InventoryDialog
-import de.myxes.listplusplus.ui.home.InventoryDialogs
-import de.myxes.listplusplus.ui.home.InventoryViewModel
-import de.myxes.listplusplus.ui.home.rememberDialogState
+import de.myxes.listplusplus.ui.edit.EditDialog
+import de.myxes.listplusplus.ui.edit.EditDialogs
+import de.myxes.listplusplus.ui.edit.rememberEditDialogState
+import de.myxes.listplusplus.ui.preview.PreviewSearchViewModel
+import de.myxes.listplusplus.ui.preview.ScreenPreview
 import de.myxes.listplusplus.ui.theme.ListColors
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.module.dsl.viewModel
+import org.koin.dsl.module
 
 /** How many hits a section shows before it is opened. */
 private const val PREVIEW = 3
@@ -74,17 +78,15 @@ private const val PREVIEW = 3
  */
 @Composable
 fun SearchScreen(
-    inventory: InventoryViewModel,
     onClose: () -> Unit,
     onOpenItem: (String) -> Unit,
     onOpenComment: (String) -> Unit,
     onSelectTag: (String) -> Unit,
-    model: SearchViewModel = koinViewModel()
+    model: SearchViewModelApi = koinViewModel()
 ) {
     val state by model.uiState.collectAsStateWithLifecycle()
     val recent by model.recent.collectAsStateWithLifecycle()
-    val inventoryState = inventory.state.collectAsStateWithLifecycle().value ?: return
-    val dialogs = rememberDialogState()
+    val dialogs = rememberEditDialogState()
     val keyboard = LocalSoftwareKeyboardController.current
     // The field owns its text and cursor, the view model only gets the text.
     val field = rememberTextFieldState(state.query)
@@ -111,14 +113,14 @@ fun SearchScreen(
                 Section(stringResource(R.string.entries_heading), state.query, state.entries, terms, onOpenItem)
                 Section(
                     stringResource(R.string.tags_heading), state.query, state.tags, terms, onSelectTag,
-                    onHold = { dialogs.current = InventoryDialog.TagOptions(it) }
+                    onHold = { dialogs.current = EditDialog.TagOptions(it) }
                 )
                 Section(stringResource(R.string.comments_heading), state.query, state.comments, terms, onOpenComment)
             }
         }
     }
 
-    InventoryDialogs(dialogs, inventory, inventoryState)
+    EditDialogs(dialogs)
 }
 
 @Composable
@@ -208,7 +210,6 @@ private fun Section(
             )
         }
         val shape = RoundedCornerShape(8.dp)
-        // The same quiet outline as the rows of the overview.
         // A new query starts folded again.
         var all by rememberSaveable(query) { mutableStateOf(false) }
         for (hit in if (all) hits else hits.take(PREVIEW)) {
@@ -252,4 +253,18 @@ private fun highlighted(text: String, terms: List<String>): AnnotatedString = bu
             at = text.indexOf(term, at + term.length, ignoreCase = true)
         }
     }
+}
+
+@Preview
+@Composable
+private fun SearchPreview() = ScreenPreview {
+    SearchScreen(onClose = {}, onOpenItem = {}, onOpenComment = {}, onSelectTag = {})
+}
+
+@Preview
+@Composable
+private fun RecentSearchesPreview() = ScreenPreview(
+    module { viewModel<SearchViewModelApi> { PreviewSearchViewModel(query = "") } }
+) {
+    SearchScreen(onClose = {}, onOpenItem = {}, onOpenComment = {}, onSelectTag = {})
 }

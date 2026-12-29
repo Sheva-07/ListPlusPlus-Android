@@ -37,9 +37,10 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import de.myxes.listplusplus.R
-import de.myxes.listplusplus.domain.HistoryEntry
+import de.myxes.listplusplus.domain.model.HistoryEntry
 import de.myxes.listplusplus.ui.components.AddAction
 import de.myxes.listplusplus.ui.components.AddMenu
 import de.myxes.listplusplus.ui.components.ConfirmDeletion
@@ -47,6 +48,7 @@ import de.myxes.listplusplus.ui.components.DialogButton
 import de.myxes.listplusplus.ui.components.ListIconButton
 import de.myxes.listplusplus.ui.components.ListSheet
 import de.myxes.listplusplus.ui.components.appointmentRanges
+import de.myxes.listplusplus.ui.preview.ScreenPreview
 import de.myxes.listplusplus.ui.theme.ListColors
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -63,7 +65,7 @@ private class Pending(val accept: () -> Unit)
 @Composable
 fun CommentScreen(
     onClose: () -> Unit,
-    model: CommentViewModel = koinViewModel()
+    model: CommentViewModelApi = koinViewModel()
 ) {
     var menu by rememberSaveable { mutableStateOf(false) }
     var leaving by rememberSaveable { mutableStateOf(false) }
@@ -225,4 +227,10 @@ fun CommentScreen(
             }
         }
     }
+}
+
+@Preview
+@Composable
+private fun CommentPreview() = ScreenPreview {
+    CommentScreen(onClose = {})
 }

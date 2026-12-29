@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -20,7 +19,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.myxes.listplusplus.R
 import de.myxes.listplusplus.ui.theme.ListColors
@@ -34,10 +32,9 @@ fun GradientChip(
     description: String? = null,
     removeDescription: String? = null,
     onRemove: (() -> Unit)? = null,
-    corner: Dp = 13.dp,
     onClick: () -> Unit = {}
 ) {
-    val shape = RoundedCornerShape(corner)
+    val shape = ButtonShape
     val content = if (active) ListColors.OnBlue else ListColors.Ink
     Row(
         modifier

@@ -41,11 +41,12 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.myxes.listplusplus.R
-import de.myxes.listplusplus.domain.InventoryState
-import de.myxes.listplusplus.domain.TagSummary
+import de.myxes.listplusplus.domain.model.InventoryState
+import de.myxes.listplusplus.domain.model.TagSummary
 import de.myxes.listplusplus.ui.backup.BackupActions
 import de.myxes.listplusplus.ui.backup.rememberBackupActions
 import de.myxes.listplusplus.ui.components.AddAction
@@ -54,27 +55,40 @@ import de.myxes.listplusplus.ui.components.FilterTagChip
 import de.myxes.listplusplus.ui.components.ListIconButton
 import de.myxes.listplusplus.ui.components.MessageBar
 import de.myxes.listplusplus.ui.components.OutlinedPill
+import de.myxes.listplusplus.ui.edit.EditDialog
+import de.myxes.listplusplus.ui.edit.EditDialogs
+import de.myxes.listplusplus.ui.edit.EditViewModelApi
+import de.myxes.listplusplus.ui.edit.rememberEditDialogState
+import de.myxes.listplusplus.ui.home.board.Board
+import de.myxes.listplusplus.ui.home.board.BoardState
+import de.myxes.listplusplus.ui.home.board.OpenSwipes
+import de.myxes.listplusplus.ui.home.board.RowRef
+import de.myxes.listplusplus.ui.preview.ScreenPreview
+import de.myxes.listplusplus.ui.preview.previewInventory
 import de.myxes.listplusplus.ui.theme.ListColors
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.dsl.module
 
 @Composable
 fun HomeScreen(
-    inventory: InventoryViewModel,
     onOpenItem: (String) -> Unit,
     onOpenAgenda: () -> Unit,
-    onOpenSearch: () -> Unit
+    onOpenSearch: () -> Unit,
+    model: HomeViewModelApi = koinViewModel(),
+    edit: EditViewModelApi = koinViewModel()
 ) {
-    val state = inventory.state.collectAsStateWithLifecycle().value ?: return
+    val state = model.state.collectAsStateWithLifecycle().value ?: return
     val scope = rememberCoroutineScope()
     val tagList = rememberLazyListState()
     val entryList = rememberLazyListState()
     val board = remember(tagList, entryList, scope) { BoardState(tagList, entryList, scope) }
     val openSwipes = remember { OpenSwipes() }
     LaunchedEffect(state) { openSwipes.keepShown(state) }
-    val dialogs = rememberDialogState()
+    val dialogs = rememberEditDialogState()
     var menuExpanded by rememberSaveable { mutableStateOf(false) }
     val backup = rememberBackupActions()
     val messages = remember { SnackbarHostState() }
@@ -84,7 +98,7 @@ fun HomeScreen(
     // At the root, consume Back instead of sending the task to the launcher.
     BackHandler {
         if (openSwipes.any) openSwipes.close()
-        else state.activeTags.lastOrNull()?.let { inventory.onEvent(InventoryEvent.ToggleTag(it.id)) }
+        else state.activeTags.lastOrNull()?.let { model.onEvent(HomeEvent.ToggleTag(it.id)) }
     }
 
     // A changed filter starts at the top again, coming back from another screen does not.
@@ -100,54 +114,48 @@ fun HomeScreen(
         }
     }
 
+    // Scroll to a new entry and briefly light up its connections.
     LaunchedEffect(board) {
-        var message: Job? = null
-        inventory.effects.collect { effect ->
-            when (effect) {
-                is InventoryEffect.Reveal -> {
-                    val index = inventory.state.filterNotNull().first().items.indexOfFirst { it.id == effect.id }
-                    if (index >= 0) {
-                        entryList.animateScrollToItem(index)
-                        board.pulse(RowRef(false, effect.id))
-                    }
-                }
-                InventoryEffect.Moved -> {
-                    // Only the last move can be undone, so its message replaces the previous one.
-                    message?.cancel()
-                    message = launch {
-                        val result = messages.showSnackbar(moved, undo, duration = SnackbarDuration.Short)
-                        if (result == SnackbarResult.ActionPerformed) {
-                            // The list otherwise follows a moved first row and scrolls.
-                            entryList.requestScrollToItem(
-                                entryList.firstVisibleItemIndex, entryList.firstVisibleItemScrollOffset
-                            )
-                            inventory.onEvent(InventoryEvent.UndoMove)
-                        }
-                    }
-                }
+        edit.created.collect { id ->
+            val index = model.state.filterNotNull().first().items.indexOfFirst { it.id == id }
+            if (index >= 0) {
+                entryList.animateScrollToItem(index)
+                board.pulse(RowRef(false, id))
+            }
+        }
+    }
+
+    // Only the last move can be undone, so its message replaces the previous one.
+    LaunchedEffect(board) {
+        model.moved.collectLatest {
+            val result = messages.showSnackbar(moved, undo, duration = SnackbarDuration.Short)
+            if (result == SnackbarResult.ActionPerformed) {
+                // The list otherwise follows a moved first row and scrolls.
+                entryList.requestScrollToItem(entryList.firstVisibleItemIndex, entryList.firstVisibleItemScrollOffset)
+                model.onEvent(HomeEvent.UndoMove)
             }
         }
     }
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
-            HomeTopBar(state, backup, inventory::onEvent, onOpenAgenda)
+            HomeTopBar(state, backup, model::onEvent, onOpenAgenda)
             if (state.activeTags.isNotEmpty()) {
                 FilterBar(
                     state.activeTags,
-                    onRemove = { inventory.onEvent(InventoryEvent.ToggleTag(it)) },
-                    onOptions = { dialogs.current = InventoryDialog.TagOptions(it) }
+                    onRemove = { model.onEvent(HomeEvent.ToggleTag(it)) },
+                    onOptions = { dialogs.current = EditDialog.TagOptions(it) }
                 )
             }
             Board(
                 state = state,
                 board = board,
                 openSwipes = openSwipes,
-                onEvent = inventory::onEvent,
+                onEvent = model::onEvent,
                 onOpenItem = onOpenItem,
                 // Leave the filter, keep the tag on top of the tag column and point at it.
                 onPin = { id ->
-                    inventory.onEvent(InventoryEvent.PinTag(id))
+                    model.onEvent(HomeEvent.PinTag(id))
                     scope.launch {
                         tagList.scrollToItem(0)
                         board.pulse(RowRef(true, id))
@@ -176,16 +184,16 @@ fun HomeScreen(
             onExpandedChange = { menuExpanded = it },
             actions = listOf(
                 AddAction(stringResource(R.string.create_entry), R.drawable.ic_add_small) {
-                    dialogs.current = InventoryDialog.Name(isTag = false)
+                    dialogs.current = EditDialog.Name(isTag = false)
                 },
                 AddAction(stringResource(R.string.create_tag), R.drawable.ic_add_small) {
-                    dialogs.current = InventoryDialog.Name(isTag = true)
+                    dialogs.current = EditDialog.Name(isTag = true)
                 }
             )
         )
     }
 
-    InventoryDialogs(dialogs, inventory, state)
+    EditDialogs(dialogs, model = edit)
 }
 
 /** Number of shown entries as the subtitle, while a filter is active. */
@@ -193,7 +201,7 @@ fun HomeScreen(
 private fun HomeTopBar(
     state: InventoryState,
     backup: BackupActions,
-    onEvent: (InventoryEvent) -> Unit,
+    onEvent: (HomeEvent) -> Unit,
     onOpenAgenda: () -> Unit
 ) {
     Row(
@@ -241,7 +249,7 @@ private fun HomeTopBar(
                     text = { Text(stringResource(R.string.connection_lines)) },
                     leadingIcon = { Icon(painterResource(R.drawable.ic_menu_lines), null) },
                     trailingIcon = { Checkbox(state.showConnections, onCheckedChange = null) },
-                    onClick = close { onEvent(InventoryEvent.ToggleConnections) }
+                    onClick = close { onEvent(HomeEvent.ToggleConnections) }
                 )
                 HorizontalDivider()
                 DropdownMenuItem(
@@ -283,4 +291,16 @@ private fun FilterBar(tags: List<TagSummary>, onRemove: (String) -> Unit, onOpti
             )
         }
     }
+}
+
+@Preview
+@Composable
+private fun HomePreview() = ScreenPreview {
+    HomeScreen(onOpenItem = {}, onOpenAgenda = {}, onOpenSearch = {})
+}
+
+@Preview
+@Composable
+private fun FilteredHomePreview() = ScreenPreview(module { single { previewInventory(filter = "Urlaub") } }) {
+    HomeScreen(onOpenItem = {}, onOpenAgenda = {}, onOpenSearch = {})
 }

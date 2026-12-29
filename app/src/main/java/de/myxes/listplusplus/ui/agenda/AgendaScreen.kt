@@ -30,15 +30,20 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.myxes.listplusplus.R
-import de.myxes.listplusplus.domain.AppointmentRow
-import de.myxes.listplusplus.domain.Period
+import de.myxes.listplusplus.domain.logic.AppointmentRow
+import de.myxes.listplusplus.domain.logic.Period
 import de.myxes.listplusplus.ui.components.ButtonShape
 import de.myxes.listplusplus.ui.components.ListIconButton
+import de.myxes.listplusplus.ui.preview.PreviewAgendaViewModel
+import de.myxes.listplusplus.ui.preview.ScreenPreview
 import de.myxes.listplusplus.ui.theme.ListColors
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.module.dsl.viewModel
+import org.koin.dsl.module
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -49,7 +54,7 @@ import java.util.Locale
 fun AgendaScreen(
     onBack: () -> Unit,
     onOpenItem: (String) -> Unit,
-    model: AgendaViewModel = koinViewModel()
+    model: AgendaViewModelApi = koinViewModel()
 ) {
     val state by model.uiState.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize()) {
@@ -187,4 +192,18 @@ private fun Card(row: AppointmentRow, onClick: () -> Unit) {
             if (detail.isNotEmpty()) Text(detail, style = MaterialTheme.typography.labelMedium)
         }
     }
+}
+
+@Preview
+@Composable
+private fun AgendaPreview() = ScreenPreview {
+    AgendaScreen(onBack = {}, onOpenItem = {})
+}
+
+@Preview
+@Composable
+private fun PastAgendaPreview() = ScreenPreview(
+    module { viewModel<AgendaViewModelApi> { PreviewAgendaViewModel(get(), Period.PAST) } }
+) {
+    AgendaScreen(onBack = {}, onOpenItem = {})
 }

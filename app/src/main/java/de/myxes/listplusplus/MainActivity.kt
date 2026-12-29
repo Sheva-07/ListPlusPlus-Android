@@ -5,7 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import de.myxes.listplusplus.ui.ListPlusPlusApp
+import de.myxes.listplusplus.ui.app.ListPlusPlusApp
 import de.myxes.listplusplus.ui.theme.ListTheme
 
 class MainActivity : ComponentActivity() {

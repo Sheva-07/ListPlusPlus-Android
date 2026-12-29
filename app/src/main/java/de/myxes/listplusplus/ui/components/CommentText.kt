@@ -1,7 +1,7 @@
 package de.myxes.listplusplus.ui.components
 
-import android.content.Context
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
@@ -10,8 +10,8 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.core.net.toUri
-import de.myxes.listplusplus.domain.Appointment
-import de.myxes.listplusplus.domain.phoneNumbers
+import de.myxes.listplusplus.domain.logic.phoneNumbers
+import de.myxes.listplusplus.domain.model.Appointment
 
 /** The positions of the dates that create an appointment, over the whole comment. */
 fun appointmentRanges(text: String): List<IntRange> = buildList {

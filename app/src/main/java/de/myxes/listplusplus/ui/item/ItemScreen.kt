@@ -48,18 +48,23 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.myxes.listplusplus.R
-import de.myxes.listplusplus.domain.AppointmentRow
+import de.myxes.listplusplus.domain.logic.AppointmentRow
 import de.myxes.listplusplus.ui.components.ConfirmDeletion
 import de.myxes.listplusplus.ui.components.GradientChip
 import de.myxes.listplusplus.ui.components.ListIconButton
 import de.myxes.listplusplus.ui.components.styledComment
-import de.myxes.listplusplus.ui.home.InventoryDialog
-import de.myxes.listplusplus.ui.home.InventoryDialogs
-import de.myxes.listplusplus.ui.home.InventoryViewModel
-import de.myxes.listplusplus.ui.home.rememberDialogState
+import de.myxes.listplusplus.ui.edit.EditDialog
+import de.myxes.listplusplus.ui.edit.EditDialogs
+import de.myxes.listplusplus.ui.edit.rememberEditDialogState
+import de.myxes.listplusplus.ui.item.photos.Gallery
+import de.myxes.listplusplus.ui.item.photos.PhotoViewModelApi
+import de.myxes.listplusplus.ui.item.photos.StoredPhoto
+import de.myxes.listplusplus.ui.item.photos.rememberAddPhoto
+import de.myxes.listplusplus.ui.preview.ScreenPreview
 import de.myxes.listplusplus.ui.theme.ListColors
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
@@ -71,20 +76,19 @@ import java.util.Locale
 
 @Composable
 fun ItemScreen(
-    inventory: InventoryViewModel,
     onBack: () -> Unit,
     onEditComment: (String) -> Unit,
     onOpenTag: (String) -> Unit,
-    model: ItemViewModel = koinViewModel()
+    model: ItemViewModelApi = koinViewModel(),
+    photos: PhotoViewModelApi = koinViewModel()
 ) {
     val state = model.uiState.collectAsStateWithLifecycle().value ?: return
-    val inventoryState = inventory.state.collectAsStateWithLifecycle().value ?: return
     val page = state.pages.getOrNull(state.selected) ?: return
-    val dialogs = rememberDialogState()
+    val dialogs = rememberEditDialogState()
     var editingTags by rememberSaveable { mutableStateOf<String?>(null) }
     var gallery by rememberSaveable { mutableStateOf<Int?>(null) }
     var removePhoto by rememberSaveable { mutableStateOf<String?>(null) }
-    val addPhoto = rememberAddPhoto()
+    val addPhoto = rememberAddPhoto(photos)
 
     val pager = rememberPagerState(state.selected) { state.pages.size }
     val pages by rememberUpdatedState(state.pages)
@@ -111,7 +115,7 @@ fun ItemScreen(
             Text(
                 page.name,
                 Modifier.weight(1f)
-                    .clickable { dialogs.current = InventoryDialog.Name(isTag = false, id = page.id) }
+                    .clickable { dialogs.current = EditDialog.Name(isTag = false, id = page.id) }
                     .heightIn(min = 48.dp)
                     .wrapContentHeight()
                     .padding(horizontal = 8.dp)
@@ -123,7 +127,7 @@ fun ItemScreen(
                 overflow = TextOverflow.Ellipsis
             )
             ListIconButton(R.drawable.ic_more, stringResource(R.string.more_options), {
-                dialogs.current = InventoryDialog.ItemOptions(page.id)
+                dialogs.current = EditDialog.ItemOptions(page.id)
             })
         }
 
@@ -133,6 +137,7 @@ fun ItemScreen(
             val shown = state.pages.getOrNull(index) ?: return@HorizontalPager
             Page(
                 shown,
+                photos,
                 onEditComment = { onEditComment(shown.id) },
                 onAddPhoto = { addPhoto(shown.id) },
                 onOpenPhotos = { gallery = it }
@@ -142,10 +147,7 @@ fun ItemScreen(
         PageNavigation(state) { index -> scope.launch { pager.animateScrollToPage(index) } }
     }
 
-    InventoryDialogs(
-        dialogs, inventory, inventoryState,
-        beforeItemLeaves = onBack
-    )
+    EditDialogs(dialogs, beforeItemLeaves = onBack)
 
     editingTags?.let { id ->
         val tags = state.pages.firstOrNull { it.id == id }?.tags ?: return@let
@@ -160,7 +162,7 @@ fun ItemScreen(
     gallery?.let { initial ->
         if (page.photos.isEmpty()) return@let
         Gallery(
-            page.photos, initial,
+            page.photos, initial, photos,
             onRemove = {
                 gallery = null
                 removePhoto = it
@@ -210,6 +212,7 @@ private fun TagBar(page: ItemPage, onOpenTag: (String) -> Unit, onEdit: () -> Un
 @Composable
 private fun Page(
     page: ItemPage,
+    photos: PhotoViewModelApi,
     onEditComment: () -> Unit,
     onAddPhoto: () -> Unit,
     onOpenPhotos: (Int) -> Unit
@@ -218,14 +221,14 @@ private fun Page(
         if (maxWidth >= 600.dp) {
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Column(Modifier.width(280.dp).verticalScroll(rememberScrollState())) {
-                    Summary(page, onEditComment, onAddPhoto, onOpenPhotos)
+                    Summary(page, photos, onEditComment, onAddPhoto, onOpenPhotos)
                 }
                 Comment(page, onEditComment, Modifier.weight(1f).fillMaxSize())
             }
         } else {
             val height = maxHeight
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Summary(page, onEditComment, onAddPhoto, onOpenPhotos)
+                Summary(page, photos, onEditComment, onAddPhoto, onOpenPhotos)
                 Comment(page, onEditComment, Modifier.fillMaxWidth().heightIn(min = 120.dp, max = height))
             }
         }
@@ -235,6 +238,7 @@ private fun Page(
 @Composable
 private fun Summary(
     page: ItemPage,
+    photos: PhotoViewModelApi,
     onEditComment: () -> Unit,
     onAddPhoto: () -> Unit,
     onOpenPhotos: (Int) -> Unit
@@ -255,7 +259,7 @@ private fun Summary(
             if (page.photos.isEmpty()) {
                 Icon(painterResource(R.drawable.ic_photo_add), null, tint = ListColors.Ink)
             } else {
-                StoredPhoto(page.photos, null, Modifier.fillMaxSize()) { shownPhoto = it }
+                StoredPhoto(page.photos, photos, null, Modifier.fillMaxSize()) { shownPhoto = it }
             }
         }
         if (page.photos.isNotEmpty()) {
@@ -370,3 +374,14 @@ private fun PageNavigation(state: ItemUiState, onSelect: (Int) -> Unit) {
         Neighbour(index + 1, TextAlign.End)
     }
 }
+
+@Preview
+@Composable
+private fun ItemPreview() = ScreenPreview {
+    ItemScreen(onBack = {}, onEditComment = {}, onOpenTag = {})
+}
+
+/** From 600 dp on, the comment is next to the photo instead of below it. */
+@Preview(widthDp = 800, heightDp = 400)
+@Composable
+private fun WideItemPreview() = ItemPreview()

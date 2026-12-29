@@ -39,15 +39,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import de.myxes.listplusplus.R
-import de.myxes.listplusplus.domain.TagSummary
+import de.myxes.listplusplus.domain.model.TagSummary
 import de.myxes.listplusplus.ui.components.DialogButton
 import de.myxes.listplusplus.ui.components.GradientChip
 import de.myxes.listplusplus.ui.components.ListSheet
 import de.myxes.listplusplus.ui.components.OutlinedPill
 import de.myxes.listplusplus.ui.theme.ListColors
-
-/** The same rounding for everything in the sheet, like the search bar and the columns. */
-private val SheetCorner = 13.dp
 
 /** Choose the tags of an entry. Existing and new tags stay local until the selection is saved. */
 @Composable
@@ -94,16 +91,14 @@ fun TagSheet(
                             GradientChip(
                                 tag.name,
                                 removeDescription = stringResource(R.string.remove_named, tag.name),
-                                onRemove = { selected = selected - tag.id },
-                                corner = SheetCorner
+                                onRemove = { selected = selected - tag.id }
                             )
                         }
                         for (name in created) {
                             GradientChip(
                                 name,
                                 removeDescription = stringResource(R.string.remove_named, name),
-                                onRemove = { created = created - name },
-                                corner = SheetCorner
+                                onRemove = { created = created - name }
                             )
                         }
                     }

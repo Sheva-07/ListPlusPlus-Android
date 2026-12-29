@@ -42,9 +42,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import de.myxes.listplusplus.R
-import de.myxes.listplusplus.domain.Appointment
-import de.myxes.listplusplus.domain.Repeat
-import de.myxes.listplusplus.domain.numericTime
+import de.myxes.listplusplus.domain.logic.numericTime
+import de.myxes.listplusplus.domain.model.Appointment
+import de.myxes.listplusplus.domain.model.Repeat
 import de.myxes.listplusplus.ui.components.DialogButton
 import de.myxes.listplusplus.ui.components.ListSheet
 import de.myxes.listplusplus.ui.theme.ListColors
