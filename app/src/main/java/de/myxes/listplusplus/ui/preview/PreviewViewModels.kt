@@ -11,6 +11,7 @@ import de.myxes.listplusplus.domain.model.HistoryEntry
 import de.myxes.listplusplus.domain.model.Repeat
 import de.myxes.listplusplus.ui.agenda.AgendaUiState
 import de.myxes.listplusplus.ui.agenda.AgendaViewModelApi
+import de.myxes.listplusplus.ui.app.AppViewModelApi
 import de.myxes.listplusplus.ui.backup.BackupEvent
 import de.myxes.listplusplus.ui.backup.BackupState
 import de.myxes.listplusplus.ui.backup.BackupViewModelApi
@@ -31,6 +32,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import java.io.File
 import java.time.LocalDate
+import java.time.LocalDateTime
 
 // The view models of the previews. They show invented data and only react to what changes the
 // view, so that the interactive mode can be used. Nothing is ever created, changed or deleted.
@@ -62,7 +64,12 @@ internal class PreviewEditViewModel(private val inventory: InventoryRepository) 
     override fun removeTagFromItem(itemId: String, tagId: String) = Unit
 }
 
-internal class PreviewItemViewModel(inventory: InventoryRepository) : ItemViewModelApi() {
+/** Opens the entry called [selected]. [photos] are the photos of every entry, their paths do not have to exist. */
+internal class PreviewItemViewModel(
+    inventory: InventoryRepository,
+    selected: String = PREVIEW_ENTRY,
+    photos: List<String> = emptyList()
+) : ItemViewModelApi() {
     override val uiState = MutableStateFlow<ItemUiState?>(null)
 
     init {
@@ -72,12 +79,12 @@ internal class PreviewItemViewModel(inventory: InventoryRepository) : ItemViewMo
                 id = item.id,
                 name = item.name,
                 comment = item.comment,
-                photos = emptyList(),
+                photos = photos,
                 tags = tags.filter { item.id in it.itemIds },
-                next = appointments(listOf(item), Period.UPCOMING).firstOrNull()
+                next = appointments(listOf(item), Period.UPCOMING, LocalDateTime.now(PreviewClock)).firstOrNull()
             )
         }
-        uiState.value = ItemUiState(pages, pages.indexOfFirst { it.name == PREVIEW_ENTRY }, tags)
+        uiState.value = ItemUiState(pages, pages.indexOfFirst { it.name == selected }, tags)
     }
 
     override fun onEvent(event: ItemEvent) {
@@ -95,12 +102,12 @@ internal class PreviewPhotoViewModel(private val inventory: InventoryRepository)
     override fun select(itemId: String) = Unit
     override fun cameraTarget(): Uri = Uri.EMPTY
     override fun captured(success: Boolean) = Unit
-    override suspend fun readable(paths: List<String>) = emptyList<IndexedValue<File>>()
+    override suspend fun readable(paths: List<String>) = paths.map(::File).withIndex().toList()
     override fun import(uris: List<Uri>) = Unit
 }
 
-internal class PreviewCommentViewModel(inventory: InventoryRepository) : CommentViewModelApi() {
-    private val item = inventory.current.items.first { it.name == PREVIEW_ENTRY }
+internal class PreviewCommentViewModel(inventory: InventoryRepository, entry: String = PREVIEW_ENTRY) : CommentViewModelApi() {
+    private val item = inventory.current.items.first { it.name == entry }
 
     override val title = item.name
     override val draft = TextFieldState(item.comment)
@@ -122,10 +129,10 @@ internal class PreviewAgendaViewModel(private val inventory: InventoryRepository
     }
 }
 
-/** Always shows the same hits, whatever is typed. */
-internal class PreviewSearchViewModel(query: String) : SearchViewModelApi() {
+/** Always shows the same hits, or none without [hits], whatever is typed. */
+internal class PreviewSearchViewModel(query: String, hits: Boolean = true) : SearchViewModelApi() {
     override val uiState = MutableStateFlow(
-        SearchUiState(
+        if (!hits) SearchUiState(query) else SearchUiState(
             query = query,
             entries = listOf(
                 SearchHit("1", "Reisepass", "Firmenreise · Urlaub", excerpt = "Vor der Reise das Ablaufdatum prüfen"),
@@ -144,10 +151,20 @@ internal class PreviewSearchViewModel(query: String) : SearchViewModelApi() {
     override fun rememberQuery() = Unit
 }
 
-internal class PreviewBackupViewModel : BackupViewModelApi() {
-    override val state = MutableStateFlow<BackupState>(BackupState.Idle)
-    override val lastBackup = MutableStateFlow<LocalDate?>(LocalDate.now())
+internal class PreviewBackupViewModel(state: BackupState = BackupState.Idle) : BackupViewModelApi() {
+    override val state = MutableStateFlow(state)
+    override val lastBackup = MutableStateFlow<LocalDate?>(LocalDate.now(PreviewClock))
 
     override fun shareableUri(file: File): Uri = Uri.EMPTY
     override fun onEvent(event: BackupEvent) = Unit
+}
+
+internal class PreviewAppViewModel(loadFailed: Boolean = false, unsaved: Boolean = false) : AppViewModelApi() {
+    override val loaded = MutableStateFlow(!loadFailed)
+    override val loadFailed = MutableStateFlow(loadFailed)
+    override val unsaved = MutableStateFlow(unsaved)
+
+    override fun load() = Unit
+    override fun retrySave() = Unit
+    override fun selectTag(id: String) = Unit
 }

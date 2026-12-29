@@ -9,6 +9,9 @@ plugins {
 val isolatedTestApp = providers.gradleProperty("isolatedTestApp").isPresent ||
     gradle.startParameter.taskNames.any { it.contains("AndroidTest", ignoreCase = true) }
 
+/** What the views have to look like. The READMEs show the same files. */
+val referenceImages = "src/screenshotTestDefaultDebug/reference"
+
 android {
     buildToolsVersion = "37.0.0"
     // The date picker switches to German itself, so every language has to be installed.
@@ -53,7 +56,22 @@ android {
 
     testOptions {
         animationsDisabled = true
-        unitTests.all { it.useJUnitPlatform() }
+        unitTests.all {
+            it.useJUnitPlatform()
+            // ReadmeGalleryTest reads these.
+            it.inputs.files(rootProject.files("README.md", "README.en.md"), fileTree("src/screenshotTest"), fileTree(referenceImages))
+                .withPathSensitivity(PathSensitivity.RELATIVE)
+                .withPropertyName("readmeGallery")
+        }
+        // Compares every view with its reference image. Experimental, so the version is only raised on purpose.
+        screenshotTests.create("screenshotTest") {
+            engineVersion = libs.versions.screenshot.get()
+            targetVariants.add("debug")
+            dependencies {
+                implementation(libs.compose.ui.tooling)
+                implementation(libs.screenshot.validation.api)
+            }
+        }
     }
 }
 

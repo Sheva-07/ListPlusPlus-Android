@@ -10,19 +10,30 @@ import de.myxes.listplusplus.domain.model.Repeat
 import de.myxes.listplusplus.domain.model.Tag
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.ZoneOffset
 
 /** The entry that the previews of a single entry show. */
 internal const val PREVIEW_ENTRY = "Zahnarzt"
 
+/** The previews always show Monday, 12 October 2026, at ten. Otherwise the screenshot tests would fail the next day. */
+internal val PreviewClock: Clock = Clock.fixed(Instant.parse("2026-10-12T10:00:00Z"), ZoneOffset.UTC)
+
 /** An inventory of invented data that is never written anywhere, optionally filtered by the tag called [filter]. */
-internal fun previewInventory(filter: String? = null): InventoryRepository {
-    val saves = SaveQueue(NoStorage, CoroutineScope(Dispatchers.Unconfined), Dispatchers.Unconfined)
-    return InventoryRepository(saves).apply {
-        open(inventedInventory())
+internal fun previewInventory(filter: String? = null): InventoryRepository =
+    repository(inventedInventory()).apply {
         current.tags.firstOrNull { it.name == filter }?.let { select(it.id) }
     }
+
+/** What a new user sees. */
+internal fun emptyPreviewInventory(): InventoryRepository = repository(Inventory())
+
+private fun repository(inventory: Inventory): InventoryRepository {
+    val saves = SaveQueue(NoStorage, CoroutineScope(Dispatchers.Unconfined), Dispatchers.Unconfined)
+    return InventoryRepository(saves, PreviewClock).apply { open(inventory) }
 }
 
 private object NoStorage : InventoryStorage {
@@ -30,9 +41,9 @@ private object NoStorage : InventoryStorage {
     override fun save(snapshot: String) = Unit
 }
 
-/** The appointments are relative to today, so that the agenda always has upcoming and past ones. */
+/** The appointments are relative to the day of the [PreviewClock], so that the agenda has upcoming and past ones. */
 private fun inventedInventory(): Inventory {
-    val today = LocalDate.now()
+    val today = LocalDate.now(PreviewClock)
     val inventory = Inventory()
     val trip = inventory.createTag("Firmenreise")
     val holiday = inventory.createTag("Urlaub")

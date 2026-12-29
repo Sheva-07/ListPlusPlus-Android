@@ -1,6 +1,6 @@
 # List++ testen
 
-Die Tests liegen im Modul app unter `src/test` und `src/androidTest`. Die lokalen Tests sind in dieselben Pakete aufgeteilt wie die App, gemeinsame Helfer stehen in `testing/`.
+Die Tests liegen im Modul app unter `src/test`, `src/screenshotTest` und `src/androidTest`. Die lokalen Tests sind in dieselben Pakete aufgeteilt wie die App, gemeinsame Helfer stehen in `testing/`.
 
 ## Lokale Tests
 
@@ -11,6 +11,33 @@ Die JUnit-Tests prüfen die Zuordnungen, die JSON-Migration, Suche, Termine, die
 ```powershell
 .\gradlew.bat :app:testDebugUnitTest
 ```
+
+## Screenshot-Tests
+
+Jede Funktion mit `@PreviewTest` in `src/screenshotTest` zeichnet eine Ansicht mit den erfundenen Daten der Previews. Der Test vergleicht sie mit ihrem Referenzbild in `src/screenshotTestDefaultDebug/reference`. Ein Emulator ist nicht nötig.
+
+```powershell
+.\gradlew.bat :app:testDebugScreenshotTestDefaultTestSuite
+```
+
+Bei einer Abweichung zeigt `app/build/reports/tests/testDebugScreenshotTestDefaultTestSuite/index.html` das Referenzbild, die neue Ansicht und den Unterschied. Auf GitHub hängt der Bericht als `screenshot-report` am fehlgeschlagenen Lauf. Nach dem Entpacken liegt er am selben Pfad.
+
+- **Die Abweichung ist ein Fehler:** den Code korrigieren, nicht das Bild.
+- **Die Ansicht soll jetzt so aussehen:** die Referenzbilder erneuern, jedes geänderte Bild ansehen und mit der Änderung zusammen einchecken.
+
+```powershell
+.\gradlew.bat :app:updateDebugScreenshotTestDefaultTestSuite
+```
+
+Eine neue Ansicht braucht eine Funktion mit `@PreviewTest` und `@Phone`, ein Referenzbild und einen Platz in beiden READMEs. `ReadmeGalleryTest` schlägt fehl, wenn dort ein Bild fehlt oder zu einem Bild kein Test mehr gehört.
+
+Damit die Bilder jeden Tag gleich sind, steht das Datum in den Previews fest (`PreviewClock`). Bildschirme fragen das heutige Datum deshalb über `LocalClock` ab, nie direkt mit `LocalDate.now()`.
+
+Die Referenzbilder entstehen unter Windows, und auch GitHub prüft sie unter Windows. Ziehen, Wischen, Animationen und die Systemleisten sind auf den Bildern nicht zu sehen.
+
+## Pull Requests
+
+`master` nimmt nur Pull Requests an. Der Workflow `.github/workflows/checks.yml` prüft jeden mit zwei Jobs, `Unit tests and lint` und `Screenshots`. Beide müssen bestanden sein. Die Gerätetests laufen dort nicht und gehören weiter zur Prüfung vor Ort.
 
 ## UI-Tests
 

@@ -257,13 +257,13 @@ private fun highlighted(text: String, terms: List<String>): AnnotatedString = bu
 
 @Preview
 @Composable
-private fun SearchPreview() = ScreenPreview {
+internal fun SearchPreview() = ScreenPreview {
     SearchScreen(onClose = {}, onOpenItem = {}, onOpenComment = {}, onSelectTag = {})
 }
 
 @Preview
 @Composable
-private fun RecentSearchesPreview() = ScreenPreview(
+internal fun RecentSearchesPreview() = ScreenPreview(
     module { viewModel<SearchViewModelApi> { PreviewSearchViewModel(query = "") } }
 ) {
     SearchScreen(onClose = {}, onOpenItem = {}, onOpenComment = {}, onSelectTag = {})

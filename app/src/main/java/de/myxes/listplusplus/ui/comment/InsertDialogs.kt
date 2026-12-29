@@ -48,6 +48,7 @@ import de.myxes.listplusplus.domain.model.Repeat
 import de.myxes.listplusplus.ui.components.DialogButton
 import de.myxes.listplusplus.ui.components.ListSheet
 import de.myxes.listplusplus.ui.theme.ListColors
+import de.myxes.listplusplus.ui.theme.LocalClock
 import java.io.Serializable
 import java.time.Instant
 import java.time.LocalDate
@@ -105,7 +106,7 @@ fun AppointmentDialog(initial: Appointment?, onInsert: (Appointment, Repeat) -> 
     val time = numericTime(hours, minutes)
 
     CompositionLocalProvider(LocalConfiguration provides german) {
-        val start = initial?.date ?: LocalDate.now()
+        val start = initial?.date ?: LocalDate.now(LocalClock.current)
         val date = rememberDatePickerState(start.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())
 
         fun insert() {

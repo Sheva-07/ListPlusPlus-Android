@@ -112,7 +112,7 @@ private inline fun <reified T : Any> NavGraphBuilder.screen(crossinline content:
 
 /** Saving happens silently after every change. Only failures are reported. */
 @Composable
-private fun SaveProblems(model: AppViewModelApi) {
+internal fun SaveProblems(model: AppViewModelApi) {
     val loadFailed by model.loadFailed.collectAsStateWithLifecycle()
     val unsaved by model.unsaved.collectAsStateWithLifecycle()
     var hidden by rememberSaveable { mutableStateOf(false) }

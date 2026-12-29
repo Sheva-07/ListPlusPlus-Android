@@ -62,12 +62,14 @@ private val MarkAppointments = OutputTransformation {
 /** A pending change that would delete an appointment and therefore needs confirmation. */
 private class Pending(val accept: () -> Unit)
 
+/** [menuOpen] is how the menu of the plus button starts, for the previews. */
 @Composable
 fun CommentScreen(
     onClose: () -> Unit,
-    model: CommentViewModelApi = koinViewModel()
+    model: CommentViewModelApi = koinViewModel(),
+    menuOpen: Boolean = false
 ) {
-    var menu by rememberSaveable { mutableStateOf(false) }
+    var menu by rememberSaveable { mutableStateOf(menuOpen) }
     var leaving by rememberSaveable { mutableStateOf(false) }
     var phone by rememberSaveable { mutableStateOf(false) }
     var appointment by rememberSaveable { mutableStateOf<AppointmentRequest?>(null) }
@@ -204,33 +206,38 @@ fun CommentScreen(
     }
 
     if (leaving) {
-        // Closing the sheet any other way keeps writing.
-        ListSheet({ leaving = false }) { then ->
-            Column(
-                Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    stringResource(R.string.save_comment_question),
-                    Modifier.semantics { heading() },
-                    style = MaterialTheme.typography.titleMedium
-                )
-                Text(
-                    stringResource(R.string.comment_changed, model.title),
-                    Modifier.padding(bottom = 4.dp),
-                    style = MaterialTheme.typography.labelMedium
-                )
-                val wide = Modifier.fillMaxWidth()
-                DialogButton(stringResource(R.string.save), { then { done() } }, wide, primary = true)
-                DialogButton(stringResource(R.string.keep_writing), { then {} }, wide)
-                DialogButton(stringResource(R.string.discard_changes), { then { close() } }, wide, danger = true)
-            }
+        UnsavedCommentSheet(model.title, onSave = ::done, onDiscard = ::close, onDismiss = { leaving = false })
+    }
+}
+
+/** The question before unsaved changes are dropped. Closing the sheet any other way keeps writing. */
+@Composable
+internal fun UnsavedCommentSheet(title: String, onSave: () -> Unit, onDiscard: () -> Unit, onDismiss: () -> Unit) {
+    ListSheet(onDismiss) { then ->
+        Column(
+            Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                stringResource(R.string.save_comment_question),
+                Modifier.semantics { heading() },
+                style = MaterialTheme.typography.titleMedium
+            )
+            Text(
+                stringResource(R.string.comment_changed, title),
+                Modifier.padding(bottom = 4.dp),
+                style = MaterialTheme.typography.labelMedium
+            )
+            val wide = Modifier.fillMaxWidth()
+            DialogButton(stringResource(R.string.save), { then(onSave) }, wide, primary = true)
+            DialogButton(stringResource(R.string.keep_writing), { then {} }, wide)
+            DialogButton(stringResource(R.string.discard_changes), { then(onDiscard) }, wide, danger = true)
         }
     }
 }
 
 @Preview
 @Composable
-private fun CommentPreview() = ScreenPreview {
+internal fun CommentPreview() = ScreenPreview {
     CommentScreen(onClose = {})
 }
