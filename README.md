@@ -1,4 +1,6 @@
-# List++
+# <img src="docs/logo.svg" width="40" height="40" alt=""> List++
+
+[English](README.en.md)
 
 Eine Android-App für Listen, bei der ein Eintrag zu mehreren Tags gehören kann. Linien zeigen, was womit verbunden ist. Dazu kommen Kommentare mit Terminen und Telefonnummern, Fotos, eine Agenda, eine Suche und Sicherungen als ZIP-Datei.
 
