@@ -8,9 +8,9 @@ Eine Android-App für Listen, bei der ein Eintrag zu mehreren Tags gehören kann
 
 | Übersicht | Filter | Eintrag |
 |---|---|---|
-| ![Übersicht](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/HomeScreenshotsKt/Home_0e5f423e_0.png) | ![Filter](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/HomeScreenshotsKt/HomeFiltered_0e5f423e_0.png) | ![Eintrag](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/ItemScreenshotsKt/Item_0e5f423e_0.png) |
+| <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/HomeScreenshotsKt/Home_0e5f423e_0.png" width="190" alt="Übersicht"> | <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/HomeScreenshotsKt/HomeFiltered_0e5f423e_0.png" width="190" alt="Filter"> | <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/ItemScreenshotsKt/Item_0e5f423e_0.png" width="190" alt="Eintrag"> |
 | **Kommentar** | **Agenda** | **Suche** |
-| ![Kommentar](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/CommentScreenshotsKt/Comment_0e5f423e_0.png) | ![Agenda](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/AgendaScreenshotsKt/Agenda_0e5f423e_0.png) | ![Suche](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/SearchScreenshotsKt/Search_0e5f423e_0.png) |
+| <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/CommentScreenshotsKt/Comment_0e5f423e_0.png" width="190" alt="Kommentar"> | <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/AgendaScreenshotsKt/Agenda_0e5f423e_0.png" width="190" alt="Agenda"> | <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/SearchScreenshotsKt/Search_0e5f423e_0.png" width="190" alt="Suche"> |
 
 Die Bilder zeigen erfundene Testdaten und stammen aus den Screenshot-Tests. Sie entsprechen deshalb immer dem aktuellen Stand. Alle weiteren stehen unter [Alle Ansichten](#alle-ansichten).
 
@@ -127,50 +127,50 @@ Die Referenzbilder der Screenshot-Tests, zusätzlich zu den sechs am Anfang. Hin
 
 ### Übersicht
 
-| Anlegen | Menü | Noch leer | Speichern fehlgeschlagen |
+| Anlegen | Menü | Noch leer | Speichern<br>fehlgeschlagen |
 |---|---|---|---|
-| ![Anlegen](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/HomeScreenshotsKt/HomeAddMenu_0e5f423e_0.png) | ![Menü](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/HomeScreenshotsKt/HomeMoreMenu_0e5f423e_0.png) | ![Noch leer](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/HomeScreenshotsKt/HomeEmpty_0e5f423e_0.png) | ![Speichern fehlgeschlagen](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/AppScreenshotsKt/Unsaved_0e5f423e_0.png) |
-| **Laden fehlgeschlagen** |  |  |  |
-| ![Laden fehlgeschlagen](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/AppScreenshotsKt/LoadFailed_0e5f423e_0.png) |  |  |  |
+| <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/HomeScreenshotsKt/HomeAddMenu_0e5f423e_0.png" width="135" alt="Anlegen"> | <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/HomeScreenshotsKt/HomeMoreMenu_0e5f423e_0.png" width="135" alt="Menü"> | <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/HomeScreenshotsKt/HomeEmpty_0e5f423e_0.png" width="135" alt="Noch leer"> | <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/AppScreenshotsKt/Unsaved_0e5f423e_0.png" width="135" alt="Speichern fehlgeschlagen"> |
+| **Laden<br>fehlgeschlagen** |  |  |  |
+| <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/AppScreenshotsKt/LoadFailed_0e5f423e_0.png" width="135" alt="Laden fehlgeschlagen"> |  |  |  |
 
 ### Einträge und Tags bearbeiten
 
-| Neuer Eintrag | Umbenennen | Optionen eines Eintrags | Eintrag löschen |
+| Neuer Eintrag | Umbenennen | Optionen eines<br>Eintrags | Eintrag löschen |
 |---|---|---|---|
-| ![Neuer Eintrag](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/EditScreenshotsKt/NewEntry_0e5f423e_0.png) | ![Umbenennen](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/EditScreenshotsKt/RenameEntry_0e5f423e_0.png) | ![Optionen eines Eintrags](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/EditScreenshotsKt/EntryOptions_0e5f423e_0.png) | ![Eintrag löschen](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/EditScreenshotsKt/DeleteEntry_0e5f423e_0.png) |
-| **Neuer Tag** | **Optionen eines Tags** | **Tag löschen** |  |
-| ![Neuer Tag](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/EditScreenshotsKt/NewTag_0e5f423e_0.png) | ![Optionen eines Tags](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/EditScreenshotsKt/TagOptions_0e5f423e_0.png) | ![Tag löschen](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/EditScreenshotsKt/DeleteTag_0e5f423e_0.png) |  |
+| <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/EditScreenshotsKt/NewEntry_0e5f423e_0.png" width="135" alt="Neuer Eintrag"> | <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/EditScreenshotsKt/RenameEntry_0e5f423e_0.png" width="135" alt="Umbenennen"> | <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/EditScreenshotsKt/EntryOptions_0e5f423e_0.png" width="135" alt="Optionen eines Eintrags"> | <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/EditScreenshotsKt/DeleteEntry_0e5f423e_0.png" width="135" alt="Eintrag löschen"> |
+| **Neuer Tag** | **Optionen eines<br>Tags** | **Tag löschen** |  |
+| <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/EditScreenshotsKt/NewTag_0e5f423e_0.png" width="135" alt="Neuer Tag"> | <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/EditScreenshotsKt/TagOptions_0e5f423e_0.png" width="135" alt="Optionen eines Tags"> | <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/EditScreenshotsKt/DeleteTag_0e5f423e_0.png" width="135" alt="Tag löschen"> |  |
 
 ### Eintrag
 
 | Mit Fotos | Ohne Kommentar | Tags wählen | Tag suchen |
 |---|---|---|---|
-| ![Mit Fotos](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/ItemScreenshotsKt/ItemWithPhotos_0e5f423e_0.png) | ![Ohne Kommentar](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/ItemScreenshotsKt/ItemWithoutComment_0e5f423e_0.png) | ![Tags wählen](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/ItemScreenshotsKt/ItemTags_0e5f423e_0.png) | ![Tag suchen](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/ItemScreenshotsKt/ItemTagSearch_0e5f423e_0.png) |
+| <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/ItemScreenshotsKt/ItemWithPhotos_0e5f423e_0.png" width="135" alt="Mit Fotos"> | <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/ItemScreenshotsKt/ItemWithoutComment_0e5f423e_0.png" width="135" alt="Ohne Kommentar"> | <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/ItemScreenshotsKt/ItemTags_0e5f423e_0.png" width="135" alt="Tags wählen"> | <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/ItemScreenshotsKt/ItemTagSearch_0e5f423e_0.png" width="135" alt="Tag suchen"> |
 | **Foto hinzufügen** | **Fotos ansehen** |  |  |
-| ![Foto hinzufügen](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/ItemScreenshotsKt/ItemAddPhoto_0e5f423e_0.png) | ![Fotos ansehen](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/ItemScreenshotsKt/ItemGallery_0e5f423e_0.png) |  |  |
+| <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/ItemScreenshotsKt/ItemAddPhoto_0e5f423e_0.png" width="135" alt="Foto hinzufügen"> | <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/ItemScreenshotsKt/ItemGallery_0e5f423e_0.png" width="135" alt="Fotos ansehen"> |  |  |
 
 | Eintrag im Querformat |
 |---|
-| ![Eintrag im Querformat](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/ItemScreenshotsKt/ItemWide_1484fb20_0.png) |
+| <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/ItemScreenshotsKt/ItemWide_1484fb20_0.png" width="640" alt="Eintrag im Querformat"> |
 
 ### Kommentar
 
 | Noch leer | Einfügen | Termin | Telefonnummer |
 |---|---|---|---|
-| ![Noch leer](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/CommentScreenshotsKt/CommentEmpty_0e5f423e_0.png) | ![Einfügen](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/CommentScreenshotsKt/CommentAddMenu_0e5f423e_0.png) | ![Termin](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/CommentScreenshotsKt/CommentAppointment_0e5f423e_0.png) | ![Telefonnummer](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/CommentScreenshotsKt/CommentPhone_0e5f423e_0.png) |
-| **Ungespeichert verlassen** |  |  |  |
-| ![Ungespeichert verlassen](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/CommentScreenshotsKt/CommentUnsaved_0e5f423e_0.png) |  |  |  |
+| <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/CommentScreenshotsKt/CommentEmpty_0e5f423e_0.png" width="135" alt="Noch leer"> | <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/CommentScreenshotsKt/CommentAddMenu_0e5f423e_0.png" width="135" alt="Einfügen"> | <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/CommentScreenshotsKt/CommentAppointment_0e5f423e_0.png" width="135" alt="Termin"> | <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/CommentScreenshotsKt/CommentPhone_0e5f423e_0.png" width="135" alt="Telefonnummer"> |
+| **Ungespeichert<br>verlassen** |  |  |  |
+| <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/CommentScreenshotsKt/CommentUnsaved_0e5f423e_0.png" width="135" alt="Ungespeichert verlassen"> |  |  |  |
 
 ### Agenda und Suche
 
-| Vergangene Termine | Keine Termine | Zuletzt gesucht | Keine Treffer |
+| Vergangene<br>Termine | Keine Termine | Zuletzt gesucht | Keine Treffer |
 |---|---|---|---|
-| ![Vergangene Termine](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/AgendaScreenshotsKt/AgendaPast_0e5f423e_0.png) | ![Keine Termine](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/AgendaScreenshotsKt/AgendaEmpty_0e5f423e_0.png) | ![Zuletzt gesucht](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/SearchScreenshotsKt/SearchRecent_0e5f423e_0.png) | ![Keine Treffer](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/SearchScreenshotsKt/SearchWithoutHits_0e5f423e_0.png) |
+| <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/AgendaScreenshotsKt/AgendaPast_0e5f423e_0.png" width="135" alt="Vergangene Termine"> | <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/AgendaScreenshotsKt/AgendaEmpty_0e5f423e_0.png" width="135" alt="Keine Termine"> | <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/SearchScreenshotsKt/SearchRecent_0e5f423e_0.png" width="135" alt="Zuletzt gesucht"> | <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/SearchScreenshotsKt/SearchWithoutHits_0e5f423e_0.png" width="135" alt="Keine Treffer"> |
 
 ### Sicherungen
 
-| In Arbeit | Fertig | Laden | Datei nicht lesbar |
+| In Arbeit | Fertig | Laden | Datei nicht<br>lesbar |
 |---|---|---|---|
-| ![In Arbeit](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/BackupScreenshotsKt/BackupWorking_0e5f423e_0.png) | ![Fertig](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/BackupScreenshotsKt/BackupReady_0e5f423e_0.png) | ![Laden](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/BackupScreenshotsKt/BackupLoad_0e5f423e_0.png) | ![Datei nicht lesbar](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/BackupScreenshotsKt/BackupUnreadable_0e5f423e_0.png) |
-| **Speichern fehlgeschlagen** |  |  |  |
-| ![Speichern fehlgeschlagen](app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/BackupScreenshotsKt/BackupExportFailed_0e5f423e_0.png) |  |  |  |
+| <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/BackupScreenshotsKt/BackupWorking_0e5f423e_0.png" width="135" alt="In Arbeit"> | <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/BackupScreenshotsKt/BackupReady_0e5f423e_0.png" width="135" alt="Fertig"> | <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/BackupScreenshotsKt/BackupLoad_0e5f423e_0.png" width="135" alt="Laden"> | <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/BackupScreenshotsKt/BackupUnreadable_0e5f423e_0.png" width="135" alt="Datei nicht lesbar"> |
+| **Speichern<br>fehlgeschlagen** |  |  |  |
+| <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/BackupScreenshotsKt/BackupExportFailed_0e5f423e_0.png" width="135" alt="Speichern fehlgeschlagen"> |  |  |  |
