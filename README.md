@@ -6,6 +6,8 @@
 
 Eine Android-App für Listen, bei der ein Eintrag zu mehreren Tags gehören kann. Linien zeigen, was womit verbunden ist. Dazu kommen Kommentare mit Terminen und Telefonnummern, Fotos, eine Agenda, eine Suche und Sicherungen als ZIP-Datei.
 
+List++ entwickle ich seit 2019 privat, zuerst in Java mit XML-Layouts, heute vollständig in Kotlin und Compose. Seit Dezember 2026 ist der Code öffentlich.
+
 | Übersicht | Filter | Eintrag |
 |---|---|---|
 | <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/HomeScreenshotsKt/Home_0e5f423e_0.png" width="190" alt="Übersicht"> | <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/HomeScreenshotsKt/HomeFiltered_0e5f423e_0.png" width="190" alt="Filter"> | <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/ItemScreenshotsKt/Item_0e5f423e_0.png" width="190" alt="Eintrag"> |
