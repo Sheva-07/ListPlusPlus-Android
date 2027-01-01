@@ -37,7 +37,9 @@ Die Referenzbilder entstehen unter Windows, und auch GitHub prüft sie unter Win
 
 ## Pull Requests
 
-`master` nimmt nur Pull Requests an. Der Workflow `.github/workflows/checks.yml` prüft jeden mit zwei Jobs, `Unit tests and lint` und `Screenshots`. Beide müssen bestanden sein. Die Gerätetests laufen dort nicht und gehören weiter zur Prüfung vor Ort.
+`master` nimmt nur Pull Requests an. Der Workflow `.github/workflows/checks.yml` prüft jeden mit zwei Jobs, `Unit tests and lint` und `Screenshots`. Beide müssen bestanden sein.
+
+Dazu startet `.github/workflows/device-tests.yml` die Gerätetests in einem Emulator mit Android 15. Nur sie prüfen das Ziehen und Wischen. Über das Zusammenführen entscheiden sie nicht, weil ein Emulator auf GitHub auch ohne Fehler im Code ausfallen kann. Schlagen sie fehl, hängt der Bericht als `device-test-report` am Lauf. Dann die Gerätetests vor Ort starten, bevor die Änderung in den Master kommt.
 
 ## UI-Tests
 
