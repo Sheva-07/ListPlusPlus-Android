@@ -125,7 +125,7 @@ You need JDK 25 and the Android SDK.
 .\gradlew.bat :app:connectedDebugAndroidTest
 ```
 
-The device tests run under their own app ID `de.myxes.listplusplus.uitest`, so that an installed List++ and its data stay untouched. More in [docs/testing.md](docs/testing.md) (German).
+The device tests operate the app on a device or emulator and also check the dragging. GitHub runs them for every pull request. They run under their own app ID `de.myxes.listplusplus.uitest`, so that an installed List++ and its data stay untouched. More in [docs/testing.md](docs/testing.md) (German).
 
 ## All views
 
