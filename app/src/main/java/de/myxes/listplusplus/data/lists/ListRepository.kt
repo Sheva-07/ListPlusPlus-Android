@@ -1,4 +1,4 @@
-package de.myxes.listplusplus.data.inventory
+package de.myxes.listplusplus.data.lists
 
 import de.myxes.listplusplus.domain.logic.AppointmentRow
 import de.myxes.listplusplus.domain.logic.Period
@@ -6,10 +6,10 @@ import de.myxes.listplusplus.domain.logic.TagFilter
 import de.myxes.listplusplus.domain.logic.appointments
 import de.myxes.listplusplus.domain.model.EntrySummary
 import de.myxes.listplusplus.domain.model.HistoryEntry
-import de.myxes.listplusplus.domain.model.Inventory
-import de.myxes.listplusplus.domain.model.InventoryState
 import de.myxes.listplusplus.domain.model.Item
 import de.myxes.listplusplus.domain.model.ItemList
+import de.myxes.listplusplus.domain.model.ListData
+import de.myxes.listplusplus.domain.model.ListState
 import de.myxes.listplusplus.domain.model.Tag
 import de.myxes.listplusplus.domain.model.TagSummary
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,23 +19,23 @@ import java.time.Clock
 import java.time.LocalDateTime
 
 /**
- * The one inventory all screens work on. Owns the mutable domain model and publishes it
- * as immutable [InventoryState] snapshots. Every change is saved at once. Only the main thread may call it.
+ * The lists all screens work on. Owns the mutable domain model and publishes it
+ * as immutable [ListState] snapshots. Every change is saved at once. Only the main thread may call it.
  */
-class InventoryRepository(
+class ListRepository(
     private val saves: SaveQueue,
     private val clock: Clock = Clock.systemDefaultZone(),
     private val onTagChosen: (String) -> Unit = {}
 ) {
-    private val _state = MutableStateFlow<InventoryState?>(null)
-    /** Null until an inventory is loaded. */
-    val state: StateFlow<InventoryState?> = _state.asStateFlow()
+    private val _state = MutableStateFlow<ListState?>(null)
+    /** Null until the lists are loaded. */
+    val state: StateFlow<ListState?> = _state.asStateFlow()
 
     /** True while the newest change could not be written. */
     val unsaved get() = saves.unsaved
 
     private var filter: TagFilter? = null
-    private val selection get() = checkNotNull(filter) { "No inventory is loaded" }
+    private val selection get() = checkNotNull(filter) { "No lists are loaded" }
     private var showConnections = true
     private var tagUses = emptyMap<String, Int>()
     private var revision = 0L
@@ -46,18 +46,18 @@ class InventoryRepository(
     val isLoaded get() = filter != null
 
     /** The loaded model, to read from. Changes only go through the functions below. */
-    val current get() = selection.inventory
+    val current get() = selection.lists
 
     suspend fun load() = open(saves.load())
 
-    /** Replaces whatever is loaded by [inventory], which is already stored. */
-    fun open(inventory: Inventory) {
+    /** Replaces whatever is loaded by [lists], which is already stored. */
+    fun open(lists: ListData) {
         orderBeforeMove = null
-        filter = TagFilter(inventory)
+        filter = TagFilter(lists)
         refresh()
     }
 
-    /** Forgets the loaded inventory, so that the next start of the app reads it again. */
+    /** Forgets the loaded lists, so that the next start of the app reads them again. */
     fun close() {
         orderBeforeMove = null
         filter = null
@@ -65,7 +65,7 @@ class InventoryRepository(
     }
 
     /** The document as it would be saved. */
-    fun snapshot(): String = InventoryJson.write(current)
+    fun snapshot(): String = ListJson.write(current)
 
     fun retrySave() = saves.retry()
 
@@ -75,8 +75,8 @@ class InventoryRepository(
         refresh()
     }
 
-    fun item(id: String?) = filter?.inventory?.items?.firstOrNull { it.id == id }
-    fun tag(id: String?) = filter?.inventory?.tags?.firstOrNull { it.id == id }
+    fun item(id: String?) = filter?.lists?.items?.firstOrNull { it.id == id }
+    fun tag(id: String?) = filter?.lists?.tags?.firstOrNull { it.id == id }
 
     /** Paging follows the list the entry was opened from. Outside of it, e.g. from the search, all entries. */
     fun pages(item: Item): List<Item> {
@@ -85,7 +85,7 @@ class InventoryRepository(
     }
 
     fun agenda(period: Period): List<AppointmentRow> =
-        filter?.let { appointments(it.inventory.items, period, LocalDateTime.now(clock)) }.orEmpty()
+        filter?.let { appointments(it.lists.items, period, LocalDateTime.now(clock)) }.orEmpty()
 
     // Entries
 
@@ -252,9 +252,9 @@ class InventoryRepository(
 
     private fun refresh() {
         val filter = filter ?: return
-        val inventory = filter.inventory
+        val lists = filter.lists
         val active = filter.active
-        inventory.tags.forEach { tag -> if (tag.id !in colors) colors[tag.id] = colors.size }
+        lists.tags.forEach { tag -> if (tag.id !in colors) colors[tag.id] = colors.size }
         fun Tag.summary(count: Int = members.size) = TagSummary(
             id = id,
             name = name,
@@ -266,15 +266,15 @@ class InventoryRepository(
         )
         val now = LocalDateTime.now(clock)
         val tomorrow = now.toLocalDate().plusDays(1)
-        _state.value = InventoryState(
+        _state.value = ListState(
             revision = ++revision,
             activeTags = active.map { it.summary() },
             tags = filter.suggestions(tagUses).map { (tag, count) -> tag.summary(count) },
-            allTags = inventory.tags.map { it.summary() },
+            allTags = lists.tags.map { it.summary() },
             items = filter.visible().map { EntrySummary(it.id, it.name) },
-            totalCount = inventory.items.size,
+            totalCount = lists.items.size,
             showConnections = showConnections,
-            appointmentSoon = appointments(inventory.items, Period.UPCOMING, now).any { !it.slot.date.isAfter(tomorrow) }
+            appointmentSoon = appointments(lists.items, Period.UPCOMING, now).any { !it.slot.date.isAfter(tomorrow) }
         )
     }
 }

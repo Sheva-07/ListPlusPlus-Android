@@ -1,6 +1,6 @@
 package de.myxes.listplusplus.domain.model
 
-import de.myxes.listplusplus.data.inventory.InventoryJson
+import de.myxes.listplusplus.data.lists.ListJson
 import org.json.JSONArray
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -29,9 +29,9 @@ class RepeatTest {
 
     @Test fun repeatSurvivesSavingAndOldFilesStillLoad() {
         val entries = listOf(HistoryEntry("Geburtstag Oma", appointment = first, repeat = Repeat.YEARLY))
-        val back = InventoryJson.readHistory(InventoryJson.writeHistory(entries))
+        val back = ListJson.readHistory(ListJson.writeHistory(entries))
         assertEquals(Repeat.YEARLY, back.single().repeat)
         val old = JSONArray("""[{"type":"appointment","text":"x","date":"2026-01-02","done":false}]""")
-        assertEquals(Repeat.NONE, InventoryJson.readHistory(old).single().repeat)
+        assertEquals(Repeat.NONE, ListJson.readHistory(old).single().repeat)
     }
 }

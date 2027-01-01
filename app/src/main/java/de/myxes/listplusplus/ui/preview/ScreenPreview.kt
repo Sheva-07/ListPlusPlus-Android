@@ -28,7 +28,7 @@ import org.koin.dsl.module
 
 /** Binds an invented view model to every API. A new module each time, because modules keep their instances. */
 private fun previewModule() = module {
-    single { previewInventory() }
+    single { previewLists() }
     viewModel<HomeViewModelApi> { PreviewHomeViewModel(get()) }
     viewModel<EditViewModelApi> { PreviewEditViewModel(get()) }
     viewModel<ItemViewModelApi> { PreviewItemViewModel(get()) }

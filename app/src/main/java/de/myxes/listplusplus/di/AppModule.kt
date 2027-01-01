@@ -2,13 +2,13 @@ package de.myxes.listplusplus.di
 
 import de.myxes.listplusplus.data.AppFolders
 import de.myxes.listplusplus.data.backup.BackupRepository
-import de.myxes.listplusplus.data.inventory.InventoryFiles
-import de.myxes.listplusplus.data.inventory.InventoryRepository
-import de.myxes.listplusplus.data.inventory.InventoryStorage
-import de.myxes.listplusplus.data.inventory.SaveQueue
 import de.myxes.listplusplus.data.legacy.LegacyFolder
 import de.myxes.listplusplus.data.legacy.LegacyImport
 import de.myxes.listplusplus.data.legacy.legacySettings
+import de.myxes.listplusplus.data.lists.ListFiles
+import de.myxes.listplusplus.data.lists.ListRepository
+import de.myxes.listplusplus.data.lists.ListStorage
+import de.myxes.listplusplus.data.lists.SaveQueue
 import de.myxes.listplusplus.data.photos.PhotoStorage
 import de.myxes.listplusplus.data.settings.SettingsRepository
 import de.myxes.listplusplus.ui.agenda.AgendaViewModel
@@ -42,15 +42,15 @@ val appModule = module {
     // Lives as long as the app, so that closing a screen never cancels a save.
     single { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
 
-    single<InventoryStorage> {
+    single<ListStorage> {
         val import = LegacyImport(LegacyFolder(androidContext()), AppFolders.photos(androidContext()))
-        InventoryFiles(AppFolders.inventory(androidContext()), firstDocument = import::document)
+        ListFiles(AppFolders.lists(androidContext()), firstDocument = import::document)
     }
     single { SaveQueue(get(), get()) }
     single {
         val settings = get<SettingsRepository>()
         val scope = get<CoroutineScope>()
-        InventoryRepository(get()) { id -> scope.launch { settings.recordTagUse(id) } }
+        ListRepository(get()) { id -> scope.launch { settings.recordTagUse(id) } }
     }
     single { SettingsRepository.create(androidContext(), get(), migrations = legacySettings(androidContext())) }
     single { BackupRepository(androidContext(), get()) }

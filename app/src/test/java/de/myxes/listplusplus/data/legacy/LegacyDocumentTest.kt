@@ -1,10 +1,10 @@
 package de.myxes.listplusplus.data.legacy
 
-import de.myxes.listplusplus.data.inventory.InventoryJson
+import de.myxes.listplusplus.data.lists.ListJson
 import de.myxes.listplusplus.domain.logic.comment
 import de.myxes.listplusplus.domain.model.Appointment
 import de.myxes.listplusplus.domain.model.HistoryEntry
-import de.myxes.listplusplus.domain.model.Inventory
+import de.myxes.listplusplus.domain.model.ListData
 import de.myxes.listplusplus.domain.model.Packing
 import de.myxes.listplusplus.testing.read
 import de.myxes.listplusplus.testing.reload
@@ -33,28 +33,28 @@ class LegacyDocumentTest {
         ).put(JSONObject().put("items", JSONArray(items)))
 
     /** Reads an old document and also checks that saving it once is enough to make it a current one. */
-    private fun migrate(document: JSONArray): Inventory {
-        assertFalse(InventoryJson.isCurrent(document))
-        val saved = InventoryJson.write(InventoryJson.read(document))
-        assertTrue(InventoryJson.isCurrent(JSONArray(saved)))
+    private fun migrate(document: JSONArray): ListData {
+        assertFalse(ListJson.isCurrent(document))
+        val saved = ListJson.write(ListJson.read(document))
+        assertTrue(ListJson.isCurrent(JSONArray(saved)))
         assertFalse(JSONArray(saved).getJSONObject(0).has("categories"))
         return reload(read(saved))
     }
 
-    private fun Inventory.tag(name: String) = tags.single { it.name == name }
+    private fun ListData.tag(name: String) = tags.single { it.name == name }
 
     @Test fun theFirstFormatWithASinglePhotoIsRead() {
-        val inventory = migrate(JSONArray("""[
+        val lists = migrate(JSONArray("""[
             {"categories":[{"id":"000","name":"Main","itemids":[]},
               {"id":"000000","name":"Sport","itemids":["001","000"]}]},
             {"items":[{"id":"000","name":"A","comment":"x","creationDate":"01-01-2020","photoPath":"img.jpg"},
               {"id":"001","name":"B","comment":"","creationDate":"02-01-2020","photoPathList":[]}]}
         ]"""))
         // References alone say nothing about the order, it is the one of the IDs.
-        assertEquals(listOf("A", "B"), inventory.tag("Sport").items.map { it.name })
-        assertEquals("img.jpg", inventory.items.first().photoPathList.single())
-        assertEquals("x", inventory.items.first().comment)
-        assertEquals("02-01-2020", inventory.items.last().creationDate)
+        assertEquals(listOf("A", "B"), lists.tag("Sport").items.map { it.name })
+        assertEquals("img.jpg", lists.items.first().photoPathList.single())
+        assertEquals("x", lists.items.first().comment)
+        assertEquals("02-01-2020", lists.items.last().creationDate)
     }
 
     @Test fun oldNotesArePreservedWithoutAutomaticAppointments() {
@@ -68,19 +68,19 @@ class LegacyDocumentTest {
     }
 
     @Test fun deepFoldersBecomeTags() {
-        val inventory = migrate(folders(
+        val lists = migrate(folders(
             listOf(item("000", "Handtuch")),
             row("000", "Main"), row("000000", "Reise"), row("000000000", "Sport"),
             row("000000000000", "Fitness"), row("000000000000000", "Dusche", "000")
         ))
-        assertEquals(listOf("Reise", "Sport", "Fitness", "Dusche"), inventory.tags.map { it.name })
-        inventory.tags.forEach { assertSame(inventory.items.single(), it.items.single()) }
+        assertEquals(listOf("Reise", "Sport", "Fitness", "Dusche"), lists.tags.map { it.name })
+        lists.tags.forEach { assertSame(lists.items.single(), it.items.single()) }
     }
 
     @Test fun foldersKeepTheirOrderPackingHistoryAndPhotos() {
         val towel = item("000", "Handtuch").put("photoPathList", JSONArray(listOf("test.jpg")))
             .put("history", JSONArray("""[{"text":"Probe","date":"2030-01-01"}]"""))
-        val inventory = migrate(folders(
+        val lists = migrate(folders(
             listOf(towel, item("001", "Schuhe")),
             row("000", "Main").put("nextItemId", 80),
             row("000000", "Sport", "001").put("itemOrder", JSONArray(listOf("001", "000")))
@@ -88,29 +88,29 @@ class LegacyDocumentTest {
             row("000000000", "Fitness", "000"),
             row("000001", "Strand", "000")
         ))
-        val item = inventory.items.single { it.id == "000" }
-        assertEquals(listOf("Sport", "Fitness", "Strand"), inventory.tagsOf(item).map { it.name })
-        assertEquals(listOf("001", "000"), inventory.tag("Sport").items.map { it.id })
-        assertEquals(Packing(enabled = true, listOf("000")), inventory.tag("Sport").packing)
-        assertNull(inventory.tag("Fitness").packing)
+        val item = lists.items.single { it.id == "000" }
+        assertEquals(listOf("Sport", "Fitness", "Strand"), lists.tagsOf(item).map { it.name })
+        assertEquals(listOf("001", "000"), lists.tag("Sport").items.map { it.id })
+        assertEquals(Packing(enabled = true, listOf("000")), lists.tag("Sport").packing)
+        assertNull(lists.tag("Fitness").packing)
         assertEquals(listOf(HistoryEntry("Probe", appointment = Appointment(LocalDate.of(2030, 1, 1)))), item.history)
         assertEquals(listOf("test.jpg"), item.photoPathList)
-        assertEquals("080", inventory.createItem("Neu").id)
+        assertEquals("080", lists.createItem("Neu").id)
     }
 
     @Test fun foldersOfTheSameNameBecomeOneTag() {
-        val inventory = migrate(folders(
+        val lists = migrate(folders(
             listOf(item("000", "A"), item("001", "B")),
             row("000", "Main"), row("000000", "Reise"), row("000000000", "Tasche", "000"),
             row("000001", "Sport"), row("000001000", "Tasche", "001")
         ))
-        assertEquals(listOf("Reise", "Tasche", "Sport"), inventory.tags.map { it.name })
-        assertEquals(2, inventory.tag("Tasche").items.size)
-        assertEquals(2, inventory.items.size)
+        assertEquals(listOf("Reise", "Tasche", "Sport"), lists.tags.map { it.name })
+        assertEquals(2, lists.tag("Tasche").items.size)
+        assertEquals(2, lists.items.size)
     }
 
     @Test fun tagsNamedAfterTheirPathGetTheirOwnNameBack() {
-        val inventory = migrate(pathTags(
+        val lists = migrate(pathTags(
             listOf(item("000", "Hemd"), item("001", "Shorts")),
             row("000000", "Firma", "000"),
             row("000001", "Urlaub", "001"),
@@ -123,13 +123,13 @@ class LegacyDocumentTest {
         ))
         assertEquals(
             setOf("Firma", "Urlaub", "Packliste", "Klamotten", "Privat · Original"),
-            inventory.tags.map { it.name }.toSet()
+            lists.tags.map { it.name }.toSet()
         )
-        val clothes = inventory.tag("Klamotten")
+        val clothes = lists.tag("Klamotten")
         assertEquals(listOf("Hemd", "Shorts"), clothes.items.map { it.name })
         assertEquals(Packing(enabled = true, listOf("001")), clothes.packing)
-        val shirt = inventory.items.first()
-        assertEquals(setOf("Firma", "Packliste", "Klamotten"), inventory.tagsOf(shirt).map { it.name }.toSet())
+        val shirt = lists.items.first()
+        assertEquals(setOf("Firma", "Packliste", "Klamotten"), lists.tagsOf(shirt).map { it.name }.toSet())
     }
 
     @Test fun contradictingFoldersAreRejected() {
@@ -142,7 +142,7 @@ class LegacyDocumentTest {
             folders(items, row("000", "Main", "000").put("itemOrder", JSONArray(listOf("000", "000"))))
         )
         for (document in broken) {
-            assertThrows(IllegalArgumentException::class.java, { InventoryJson.read(document) }, document.toString())
+            assertThrows(IllegalArgumentException::class.java, { ListJson.read(document) }, document.toString())
         }
     }
 }

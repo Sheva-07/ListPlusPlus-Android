@@ -37,10 +37,10 @@ The user interface is in German. All pictures show invented data. The still imag
 ```
 app/src/main/java/de/myxes/listplusplus/
   domain/        What the app is about, without Android, Compose or JSON
-    model/         Inventory, tags, entries, appointments
+    model/         Lists, tags, entries, appointments
     logic/         Rules: filter, search, agenda, comments, phone numbers
   data/          Everything that is stored
-    inventory/     The inventory: InventoryRepository, JSON format, versions, save queue
+    lists/         The lists: ListRepository, JSON format, versions, save queue
     photos/        Photos
     backup/        Backups
     settings/      Settings
@@ -71,7 +71,7 @@ An area with state of its own consists of three files:
 The app follows MVVM. `ui` knows `domain` and `data`, `data` knows `domain`, and `domain` knows neither of them. Composables only use the APIs of their view models, never a repository. Only `data` reads and writes files. Data flows in one direction:
 
 1. A composable reports an action to the view model, on the overview as a `HomeEvent`.
-2. `InventoryRepository` changes the model and publishes an immutable `InventoryState` as a `StateFlow`.
+2. `ListRepository` changes the model and publishes an immutable `ListState` as a `StateFlow`.
 3. The UI reads it with `collectAsStateWithLifecycle`.
 4. `SaveQueue` writes the new state in the background.
 
@@ -89,8 +89,8 @@ If a view is meant to look different, its reference image is renewed in the same
 
 | Task | Solution | Code |
 |---|---|---|
-| Writes must not overtake each other | A `Channel` that exactly one coroutine in the application scope works through. Closing a screen does not cancel a save. | `data/inventory/SaveQueue.kt` |
-| Show a failed save | A `StateFlow<Boolean>`; the UI offers to try again | `data/inventory/SaveQueue.kt` |
+| Writes must not overtake each other | A `Channel` that exactly one coroutine in the application scope works through. Closing a screen does not cancel a save. | `data/lists/SaveQueue.kt` |
+| Show a failed save | A `StateFlow<Boolean>`; the UI offers to try again | `data/lists/SaveQueue.kt` |
 | One-time events (scroll to the new entry) | A `Channel` with `receiveAsFlow`, so that they are not repeated on rotation | `ui/edit/EditViewModel.kt` |
 | Search while typing | `combine` of search index and input, `stateIn` with `WhileSubscribed`. The index is only rebuilt when the data changes. | `ui/search/SearchViewModel.kt` |
 | Settings | DataStore as a flow, including the migration of the earlier SharedPreferences | `data/settings/SettingsRepository.kt` |

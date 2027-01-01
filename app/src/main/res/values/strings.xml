@@ -48,7 +48,7 @@
     <string name="rename_named">Umbenennen: %s</string>
     <string name="entry_moved">Eintrag verschoben</string>
     <string name="undo">Rückgängig</string>
-    <string name="load_failed">Inventar konnte nicht geladen werden. Die Daten bleiben unverändert.</string>
+    <string name="load_failed">Deine Listen konnten nicht geladen werden. Die Daten bleiben unverändert.</string>
     <string name="unsaved">Änderungen sind noch nicht gespeichert.</string>
 
     <!-- Names, options and deletion -->
@@ -189,10 +189,10 @@
     <string name="backup_missing_photo">Backup abgebrochen. Ein Foto fehlt oder ist nicht lesbar.</string>
     <string name="backup_failed">Backup fehlgeschlagen. Bitte den Speicherplatz prüfen.</string>
     <string name="load_backup_question">Sicherung laden?</string>
-    <string name="load_backup_detail">Die Sicherung enthält %1$d Einträge, %2$d Tags und %3$d Fotos.\n\nSie ersetzt das aktuelle Inventar (%4$d Einträge). Der bisherige Stand bleibt als ältere Version in der App erhalten.</string>
+    <string name="load_backup_detail">Die Sicherung enthält %1$d Einträge, %2$d Tags und %3$d Fotos.\n\nSie ersetzt deine aktuellen Listen (%4$d Einträge). Der bisherige Stand bleibt als ältere Version in der App erhalten.</string>
     <string name="load">Laden</string>
     <string name="restored">Sicherung wiederhergestellt</string>
     <string name="restore_failed_title">Laden nicht möglich</string>
-    <string name="restore_unreadable">Dein Inventar bleibt unverändert.\n\nDie Datei konnte nicht als List++-Sicherung gelesen werden.</string>
-    <string name="restore_write_failed">Dein Inventar bleibt unverändert.\n\nBitte prüfe die Datei und den freien Speicherplatz.</string>
+    <string name="restore_unreadable">Deine Listen bleiben unverändert.\n\nDie Datei konnte nicht als List++-Sicherung gelesen werden.</string>
+    <string name="restore_write_failed">Deine Listen bleiben unverändert.\n\nBitte prüfe die Datei und den freien Speicherplatz.</string>
 </resources>

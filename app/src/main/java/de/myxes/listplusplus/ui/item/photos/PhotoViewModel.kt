@@ -4,7 +4,7 @@ import android.net.Uri
 import androidx.core.net.toUri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
-import de.myxes.listplusplus.data.inventory.InventoryRepository
+import de.myxes.listplusplus.data.lists.ListRepository
 import de.myxes.listplusplus.data.photos.PhotoStorage
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -13,14 +13,14 @@ import java.io.File
 
 class PhotoViewModel(
     private val photos: PhotoStorage,
-    private val inventory: InventoryRepository,
+    private val lists: ListRepository,
     /** Survives process death while the camera app is in front. */
     private val savedState: SavedStateHandle
 ) : PhotoViewModelApi() {
     private val _results = Channel<PhotoResult>(Channel.BUFFERED)
     override val results = _results.receiveAsFlow()
 
-    override fun itemName(id: String) = inventory.item(id)?.name.orEmpty()
+    override fun itemName(id: String) = lists.item(id)?.name.orEmpty()
 
     override fun select(itemId: String) {
         savedState[ITEM] = itemId
@@ -49,7 +49,7 @@ class PhotoViewModel(
             } finally {
                 temporary?.delete()
             }
-            if (paths.isNotEmpty()) inventory.addPhotos(id, paths)
+            if (paths.isNotEmpty()) lists.addPhotos(id, paths)
             _results.send(PhotoResult(added = paths.size, failed = uris.size - paths.size))
         }
     }

@@ -1,7 +1,7 @@
 package de.myxes.listplusplus.ui.home
 
 import androidx.lifecycle.ViewModel
-import de.myxes.listplusplus.domain.model.InventoryState
+import de.myxes.listplusplus.domain.model.ListState
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -16,8 +16,8 @@ sealed interface HomeEvent {
 
 /** What [HomeScreen] uses. The app binds [HomeViewModel] to it, the previews an invented one. */
 abstract class HomeViewModelApi : ViewModel() {
-    /** Null until an inventory is loaded. */
-    abstract val state: StateFlow<InventoryState?>
+    /** Null until the lists are loaded. */
+    abstract val state: StateFlow<ListState?>
 
     /** Emits once for every reordered entry, which can be undone for a moment. */
     abstract val moved: Flow<Unit>

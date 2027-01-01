@@ -2,16 +2,16 @@ package de.myxes.listplusplus.domain.logic
 
 import de.myxes.listplusplus.domain.model.Appointment
 import de.myxes.listplusplus.domain.model.HistoryEntry
-import de.myxes.listplusplus.domain.model.Inventory
+import de.myxes.listplusplus.domain.model.ListData
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
 import java.time.LocalTime
 
-class InventorySearchTest {
-    private val inventory = Inventory()
-    private val sport = inventory.createTag("Sport")
-    private val towel = inventory.createItem("Handtuch", listOf(sport, inventory.createTag("Strand")))
+class ListSearchTest {
+    private val lists = ListData()
+    private val sport = lists.createTag("Sport")
+    private val towel = lists.createItem("Handtuch", listOf(sport, lists.createTag("Strand")))
 
     init {
         towel.history.add(
@@ -20,8 +20,8 @@ class InventorySearchTest {
         towel.history.add(HistoryEntry("Zweite Notiz"))
     }
 
-    private val appointment = InventorySearch.Comment(towel, "Termin · 05.03.2028 · 09:15 Uhr · Kontrolle")
-    private fun find(query: String) = InventorySearch(inventory).find(query)
+    private val appointment = ListSearch.Comment(towel, "Termin · 05.03.2028 · 09:15 Uhr · Kontrolle")
+    private fun find(query: String) = ListSearch(lists).find(query)
 
     @Test fun tagsAreFoundByTheirName() {
         val result = find("SPORT")
@@ -32,14 +32,14 @@ class InventorySearchTest {
     }
 
     @Test fun nothingIsFoundWithoutATerm() {
-        assertEquals(InventorySearch.Results(), find(""))
-        assertEquals(InventorySearch.Results(), find("  "))
-        assertEquals(InventorySearch.Results(), find("unbekannt"))
+        assertEquals(ListSearch.Results(), find(""))
+        assertEquals(ListSearch.Results(), find("  "))
+        assertEquals(ListSearch.Results(), find("unbekannt"))
     }
 
     @Test fun namesTagsAndEveryMatchingNoteAreListedSeparately() {
-        val tag = inventory.createTag("Reise")
-        val bag = inventory.createItem("Reisetasche", listOf(tag))
+        val tag = lists.createTag("Reise")
+        val bag = lists.createItem("Reisetasche", listOf(tag))
         bag.history.add(HistoryEntry("Reise nach Bonn"))
         bag.history.add(HistoryEntry("Reise nach Berlin"))
         val result = find("Reise")
@@ -57,7 +57,7 @@ class InventorySearchTest {
     }
 
     @Test fun termsCanBeSpreadOverNameTagsAndNote() {
-        val direct = inventory.createItem("Kontrolle")
+        val direct = lists.createItem("Kontrolle")
         assertEquals(listOf(direct), find("Kontrolle").items)
         assertEquals(listOf(appointment), find(" handTuch   KONTROLLE ").comments)
         assertEquals(listOf(appointment), find("Sport Kontrolle").comments)

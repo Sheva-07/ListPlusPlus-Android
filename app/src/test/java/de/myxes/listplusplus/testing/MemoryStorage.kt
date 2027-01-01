@@ -1,16 +1,16 @@
 package de.myxes.listplusplus.testing
 
-import de.myxes.listplusplus.data.inventory.InventoryJson
-import de.myxes.listplusplus.data.inventory.InventoryStorage
-import de.myxes.listplusplus.domain.model.Inventory
+import de.myxes.listplusplus.data.lists.ListJson
+import de.myxes.listplusplus.data.lists.ListStorage
+import de.myxes.listplusplus.domain.model.ListData
 import org.json.JSONArray
 
 /** Keeps the saved versions in memory. Until the first one, it loads [initial]. */
-class MemoryStorage(private val initial: Inventory = Inventory()) : InventoryStorage {
+class MemoryStorage(private val initial: ListData = ListData()) : ListStorage {
     val writes = mutableListOf<String>()
     var fail = false
 
-    override fun load(): Inventory {
+    override fun load(): ListData {
         check(!fail)
         return writes.lastOrNull()?.let(::read) ?: initial
     }
@@ -24,7 +24,7 @@ class MemoryStorage(private val initial: Inventory = Inventory()) : InventorySto
     fun saved() = read(writes.last())
 }
 
-fun read(document: String): Inventory = InventoryJson.read(JSONArray(document))
+fun read(document: String): ListData = ListJson.read(JSONArray(document))
 
 /** Saves and loads the way a document would be stored on the device. */
-fun reload(inventory: Inventory): Inventory = read(InventoryJson.write(inventory))
+fun reload(lists: ListData): ListData = read(ListJson.write(lists))

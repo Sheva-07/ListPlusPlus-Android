@@ -3,11 +3,11 @@ package de.myxes.listplusplus.data.backup
 import android.content.Context
 import android.net.Uri
 import de.myxes.listplusplus.data.AppFolders
-import de.myxes.listplusplus.data.inventory.InventoryJson
-import de.myxes.listplusplus.data.inventory.SaveQueue
 import de.myxes.listplusplus.data.legacy.LegacyFolder
+import de.myxes.listplusplus.data.lists.ListJson
+import de.myxes.listplusplus.data.lists.SaveQueue
 import de.myxes.listplusplus.data.shareableUri
-import de.myxes.listplusplus.domain.model.Inventory
+import de.myxes.listplusplus.domain.model.ListData
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -90,18 +90,18 @@ class BackupRepository(
 
     /** Checks the whole archive and counts what is in it. */
     suspend fun summarize(file: File): BackupSummary = withContext(io) {
-        val inventory = InventoryJson.read(JSONArray(BackupArchive.read(file, destination = null)))
-        val photos = inventory.items.flatMap { it.photoPathList }.distinct().size
-        BackupSummary(inventory.items.size, inventory.tags.size, photos)
+        val lists = ListJson.read(JSONArray(BackupArchive.read(file, destination = null)))
+        val photos = lists.items.flatMap { it.photoPathList }.distinct().size
+        BackupSummary(lists.items.size, lists.tags.size, photos)
     }
 
     /** Saves the content of [file] as the newest version and returns it. Earlier versions stay. */
-    suspend fun restore(file: File): Inventory = withContext(io) {
+    suspend fun restore(file: File): ListData = withContext(io) {
         require(file.isFile) { "The backup is gone" }
         photos.mkdirs()
         val folder = File(photos, "Wiederhergestellt_${UUID.randomUUID()}")
         val snapshot = BackupArchive.read(file, folder)
-        val inventory = try {
+        val lists = try {
             saves.restore(snapshot)
         } catch (e: CancellationException) {
             // The queued write still happens, so the photos must stay.
@@ -111,7 +111,7 @@ class BackupRepository(
             throw e
         }
         file.delete()
-        inventory
+        lists
     }
 
     private companion object {

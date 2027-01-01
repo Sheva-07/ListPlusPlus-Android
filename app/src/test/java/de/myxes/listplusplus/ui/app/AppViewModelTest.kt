@@ -1,10 +1,10 @@
 package de.myxes.listplusplus.ui.app
 
 import androidx.lifecycle.ViewModelStore
-import de.myxes.listplusplus.data.inventory.InventoryRepository
-import de.myxes.listplusplus.data.inventory.SaveQueue
+import de.myxes.listplusplus.data.lists.ListRepository
+import de.myxes.listplusplus.data.lists.SaveQueue
 import de.myxes.listplusplus.data.settings.SettingsRepository
-import de.myxes.listplusplus.domain.model.Inventory
+import de.myxes.listplusplus.domain.model.ListData
 import de.myxes.listplusplus.testing.MemoryPreferences
 import de.myxes.listplusplus.testing.MemoryStorage
 import de.myxes.listplusplus.ui.edit.EditViewModel
@@ -24,19 +24,19 @@ import org.junit.jupiter.api.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AppViewModelTest {
-    private val stored = Inventory()
+    private val stored = ListData()
     private val travel = stored.createTag("Urlaub")
     private val shirt = stored.createItem("Hemd", listOf(travel))
     private val towel = stored.createItem("Handtuch")
     private val storage = MemoryStorage(stored)
-    private lateinit var inventory: InventoryRepository
+    private lateinit var lists: ListRepository
 
     @BeforeEach fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
     @AfterEach fun tearDown() = Dispatchers.resetMain()
 
     private fun TestScope.model(): AppViewModel {
-        inventory = InventoryRepository(SaveQueue(storage, backgroundScope, UnconfinedTestDispatcher(testScheduler)))
-        return AppViewModel(inventory, SettingsRepository(MemoryPreferences()))
+        lists = ListRepository(SaveQueue(storage, backgroundScope, UnconfinedTestDispatcher(testScheduler)))
+        return AppViewModel(lists, SettingsRepository(MemoryPreferences()))
     }
 
     @Test fun failedLoadingCanBeRetried() = runTest {
@@ -44,13 +44,13 @@ class AppViewModelTest {
         val model = model()
         assertTrue(model.loadFailed.value)
         assertFalse(model.loaded.value)
-        // Nothing may be created or saved before the real inventory is there.
-        val edit = EditViewModel(inventory)
+        // Nothing may be created or saved before the real lists are there.
+        val edit = EditViewModel(lists)
         assertFalse(edit.submitItem(null, "Seife", emptySet(), allowNamesake = false))
         assertFalse(edit.submitTag(null, "Sport"))
         edit.removeItem(shirt.id)
         edit.removeTag(travel.id)
-        val home = HomeViewModel(inventory)
+        val home = HomeViewModel(lists)
         home.onEvent(HomeEvent.ToggleConnections)
         home.onEvent(HomeEvent.PinTag(travel.id))
         home.onEvent(HomeEvent.UndoMove)
@@ -66,7 +66,7 @@ class AppViewModelTest {
     @Test fun failedSavingCanBeRetried() = runTest {
         val model = model()
         storage.fail = true
-        inventory.renameItem(towel.id, "Badetuch")
+        lists.renameItem(towel.id, "Badetuch")
         assertTrue(model.unsaved.value)
         storage.fail = false
         model.retrySave()
@@ -74,22 +74,22 @@ class AppViewModelTest {
         assertEquals(listOf("Hemd", "Badetuch"), storage.saved().items.map { it.name })
     }
 
-    @Test fun closingTheAppForgetsTheInventory() = runTest {
+    @Test fun closingTheAppForgetsTheLists() = runTest {
         val app = ViewModelStore()
         app.put("app", model())
-        assertTrue(inventory.isLoaded)
+        assertTrue(lists.isLoaded)
         app.clear()
-        assertFalse(inventory.isLoaded)
-        assertNull(inventory.state.value)
+        assertFalse(lists.isLoaded)
+        assertNull(lists.state.value)
     }
 
     /** Android may close the old activity only after the new one has started. */
     @Test fun reopeningTheAppSurvivesTheLateEndOfThePreviousOne() = runTest {
         val previous = ViewModelStore()
         previous.put("app", model())
-        val model = AppViewModel(inventory, SettingsRepository(MemoryPreferences()))
+        val model = AppViewModel(lists, SettingsRepository(MemoryPreferences()))
         previous.clear()
         assertTrue(model.loaded.value)
-        assertEquals(listOf("Hemd", "Handtuch"), inventory.state.value!!.items.map { it.name })
+        assertEquals(listOf("Hemd", "Handtuch"), lists.state.value!!.items.map { it.name })
     }
 }

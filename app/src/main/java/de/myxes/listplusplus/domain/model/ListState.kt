@@ -19,7 +19,7 @@ data class EntrySummary(val id: String, val name: String)
  * [revision] grows with every change, so that screens derived from the model are recomputed
  * even when nothing visible on the home screen differs.
  */
-data class InventoryState(
+data class ListState(
     val revision: Long,
     val activeTags: List<TagSummary>,
     /** The tag column, in the order of its counts. */

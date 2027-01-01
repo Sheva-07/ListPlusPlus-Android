@@ -1,11 +1,11 @@
 package de.myxes.listplusplus.domain.logic
 
 import de.myxes.listplusplus.data.backup.BackupArchive
-import de.myxes.listplusplus.data.inventory.InventoryJson
+import de.myxes.listplusplus.data.lists.ListJson
 import de.myxes.listplusplus.domain.model.Appointment
 import de.myxes.listplusplus.domain.model.HistoryEntry
-import de.myxes.listplusplus.domain.model.Inventory
 import de.myxes.listplusplus.domain.model.Item
+import de.myxes.listplusplus.domain.model.ListData
 import de.myxes.listplusplus.testing.read
 import de.myxes.listplusplus.testing.reload
 import org.junit.jupiter.api.Assertions.*
@@ -76,24 +76,24 @@ class AgendaTest {
     }
 
     @Test fun typedDatesAppearInAgendaWithoutChangingTheNote() {
-        val inventory = Inventory()
-        val item = inventory.createItem("Zahnarzt")
+        val lists = ListData()
+        val item = lists.createItem("Zahnarzt")
         val note = "1.1.20 Alt\n20.11.28 10:00 Kontrolle bis 31.08.2029\nGekauft am 12.06.2025"
         item.comment = note
-        val all = appointments(inventory.items, Period.ALL, now)
+        val all = appointments(lists.items, Period.ALL, now)
         assertEquals(listOf(Appointment(LocalDate.of(2020, 1, 1)),
             Appointment(LocalDate.of(2028, 11, 20), LocalTime.of(10, 0))), all.map { it.slot })
         assertEquals(listOf("Alt", "Kontrolle bis 31.08.2029"), all.map { it.entry.text })
-        assertEquals(1, appointments(inventory.items, Period.UPCOMING, now).size)
-        assertEquals(1, appointments(inventory.items, Period.PAST, now).size)
+        assertEquals(1, appointments(lists.items, Period.UPCOMING, now).size)
+        assertEquals(1, appointments(lists.items, Period.PAST, now).size)
         assertEquals(note, item.comment)
     }
 
     @Test fun typedTimesInProseFollowEditsAndDeletionAcrossReloads() {
-        val inventory = Inventory()
-        val item = inventory.createItem("Test")
+        val lists = ListData()
+        val item = lists.createItem("Test")
         item.comment = "Am 18.11.2028 um 9:15 und am 19.11.2028 12:45"
-        fun slots() = appointments(reload(inventory).items,
+        fun slots() = appointments(reload(lists).items,
             Period.ALL, now).map { it.slot.inlineDate() }
         assertEquals(listOf("18.11.2028 09:15", "19.11.2028 12:45"), slots())
         item.comment = "Am 18.11.2028 um 10:30"
@@ -112,22 +112,22 @@ class AgendaTest {
     }
 
     @Test fun savedAppointmentIsNotListedTwice() {
-        val inventory = Inventory()
-        val item = inventory.createItem("Zahnarzt")
+        val lists = ListData()
+        val item = lists.createItem("Zahnarzt")
         item.history.add(HistoryEntry("20.11.2028 10:00 Notiz"))
         item.history.add(HistoryEntry("", appointment = Appointment(LocalDate.of(2028, 11, 20), LocalTime.of(10, 0)), lineIndex = 1))
-        assertEquals(1, appointments(inventory.items, Period.ALL, now).size)
+        assertEquals(1, appointments(lists.items, Period.ALL, now).size)
     }
 
     @Test fun historySurvivesArchive(@TempDir dir: File) {
-        val inventory = Inventory()
-        val item = inventory.createItem("Test")
-        inventory.assign(item, listOf(inventory.createTag("Fach")))
+        val lists = ListData()
+        val item = lists.createItem("Test")
+        lists.assign(item, listOf(lists.createTag("Fach")))
         item.history.add(HistoryEntry("Notiz", now))
         item.history.add(HistoryEntry("1", now, Appointment(today), true))
         item.history.add(HistoryEntry("", now, Appointment(today.plusYears(2), LocalTime.NOON)))
         val file = dir.resolve("test.zip")
-        BackupArchive.write(InventoryJson.write(inventory), file, listOf(dir))
+        BackupArchive.write(ListJson.write(lists), file, listOf(dir))
         val restored = read(BackupArchive.read(file, destination = null))
         assertEquals(item.history, restored.items.single().history)
         assertEquals(2, appointments(restored.items, Period.ALL, now).size)
@@ -135,14 +135,14 @@ class AgendaTest {
     }
 
     @Test fun editedOrDeletedAppointmentsLeaveNoGhosts() {
-        val inventory = Inventory()
-        val item = inventory.createItem("Test")
+        val lists = ListData()
+        val item = lists.createItem("Test")
         val entry = HistoryEntry("Notiz", now, Appointment(today))
         item.history.add(entry)
         item.history[0] = entry.copy(appointment = Appointment(today.plusDays(1)))
-        assertEquals(today.plusDays(1), appointments(inventory.items, Period.ALL, now).single().slot.date)
+        assertEquals(today.plusDays(1), appointments(lists.items, Period.ALL, now).single().slot.date)
         item.history.clear()
-        val restored = reload(inventory)
+        val restored = reload(lists)
         assertTrue(appointments(restored.items, Period.ALL, now).isEmpty())
     }
 }

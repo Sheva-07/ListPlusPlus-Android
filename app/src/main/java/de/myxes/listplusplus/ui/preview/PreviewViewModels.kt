@@ -2,7 +2,7 @@ package de.myxes.listplusplus.ui.preview
 
 import android.net.Uri
 import androidx.compose.foundation.text.input.TextFieldState
-import de.myxes.listplusplus.data.inventory.InventoryRepository
+import de.myxes.listplusplus.data.lists.ListRepository
 import de.myxes.listplusplus.domain.logic.Period
 import de.myxes.listplusplus.domain.logic.appointments
 import de.myxes.listplusplus.domain.logic.comment
@@ -37,24 +37,24 @@ import java.time.LocalDateTime
 // The view models of the previews. They show invented data and only react to what changes the
 // view, so that the interactive mode can be used. Nothing is ever created, changed or deleted.
 
-internal class PreviewHomeViewModel(private val inventory: InventoryRepository) : HomeViewModelApi() {
-    override val state = inventory.state
+internal class PreviewHomeViewModel(private val lists: ListRepository) : HomeViewModelApi() {
+    override val state = lists.state
     override val moved = emptyFlow<Unit>()
 
     override fun onEvent(event: HomeEvent) = when (event) {
-        is HomeEvent.ToggleTag -> inventory.toggle(event.id)
-        is HomeEvent.PinTag -> inventory.pin(event.id)
-        HomeEvent.ToggleConnections -> inventory.toggleConnections()
+        is HomeEvent.ToggleTag -> lists.toggle(event.id)
+        is HomeEvent.PinTag -> lists.pin(event.id)
+        HomeEvent.ToggleConnections -> lists.toggleConnections()
         else -> Unit
     }
 }
 
-internal class PreviewEditViewModel(private val inventory: InventoryRepository) : EditViewModelApi() {
-    override val state = inventory.state
+internal class PreviewEditViewModel(private val lists: ListRepository) : EditViewModelApi() {
+    override val state = lists.state
     override val created = emptyFlow<String>()
 
-    override fun itemName(id: String) = inventory.item(id)?.name.orEmpty()
-    override fun tagName(id: String) = inventory.tag(id)?.name.orEmpty()
+    override fun itemName(id: String) = lists.item(id)?.name.orEmpty()
+    override fun tagName(id: String) = lists.tag(id)?.name.orEmpty()
     override fun creationDate(id: String) = "31.12.2026"
     override fun namesakeTags(name: String, exceptId: String?) = emptyList<String>()
     override fun submitTag(id: String?, name: String) = true
@@ -66,15 +66,15 @@ internal class PreviewEditViewModel(private val inventory: InventoryRepository) 
 
 /** Opens the entry called [selected]. [photos] are the photos of every entry, their paths do not have to exist. */
 internal class PreviewItemViewModel(
-    inventory: InventoryRepository,
+    lists: ListRepository,
     selected: String = PREVIEW_ENTRY,
     photos: List<String> = emptyList()
 ) : ItemViewModelApi() {
     override val uiState = MutableStateFlow<ItemUiState?>(null)
 
     init {
-        val tags = inventory.state.value?.allTags.orEmpty()
-        val pages = inventory.current.items.map { item ->
+        val tags = lists.state.value?.allTags.orEmpty()
+        val pages = lists.current.items.map { item ->
             ItemPage(
                 id = item.id,
                 name = item.name,
@@ -95,10 +95,10 @@ internal class PreviewItemViewModel(
     }
 }
 
-internal class PreviewPhotoViewModel(private val inventory: InventoryRepository) : PhotoViewModelApi() {
+internal class PreviewPhotoViewModel(private val lists: ListRepository) : PhotoViewModelApi() {
     override val results = emptyFlow<PhotoResult>()
 
-    override fun itemName(id: String) = inventory.item(id)?.name.orEmpty()
+    override fun itemName(id: String) = lists.item(id)?.name.orEmpty()
     override fun select(itemId: String) = Unit
     override fun cameraTarget(): Uri = Uri.EMPTY
     override fun captured(success: Boolean) = Unit
@@ -106,8 +106,8 @@ internal class PreviewPhotoViewModel(private val inventory: InventoryRepository)
     override fun import(uris: List<Uri>) = Unit
 }
 
-internal class PreviewCommentViewModel(inventory: InventoryRepository, entry: String = PREVIEW_ENTRY) : CommentViewModelApi() {
-    private val item = inventory.current.items.first { it.name == entry }
+internal class PreviewCommentViewModel(lists: ListRepository, entry: String = PREVIEW_ENTRY) : CommentViewModelApi() {
+    private val item = lists.current.items.first { it.name == entry }
 
     override val title = item.name
     override val draft = TextFieldState(item.comment)
@@ -121,11 +121,11 @@ internal class PreviewCommentViewModel(inventory: InventoryRepository, entry: St
     override fun save(entries: List<HistoryEntry>) = Unit
 }
 
-internal class PreviewAgendaViewModel(private val inventory: InventoryRepository, period: Period) : AgendaViewModelApi() {
-    override val uiState = MutableStateFlow(AgendaUiState(period, inventory.agenda(period)))
+internal class PreviewAgendaViewModel(private val lists: ListRepository, period: Period) : AgendaViewModelApi() {
+    override val uiState = MutableStateFlow(AgendaUiState(period, lists.agenda(period)))
 
     override fun show(value: Period) {
-        uiState.value = AgendaUiState(value, inventory.agenda(value))
+        uiState.value = AgendaUiState(value, lists.agenda(value))
     }
 }
 

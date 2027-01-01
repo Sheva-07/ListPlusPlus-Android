@@ -1,9 +1,9 @@
 package de.myxes.listplusplus.ui.edit
 
 import app.cash.turbine.test
-import de.myxes.listplusplus.data.inventory.InventoryRepository
-import de.myxes.listplusplus.data.inventory.SaveQueue
-import de.myxes.listplusplus.domain.model.Inventory
+import de.myxes.listplusplus.data.lists.ListRepository
+import de.myxes.listplusplus.data.lists.SaveQueue
+import de.myxes.listplusplus.domain.model.ListData
 import de.myxes.listplusplus.testing.MemoryStorage
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class EditViewModelTest {
-    private val stored = Inventory()
+    private val stored = ListData()
     private val travel = stored.createTag("Urlaub")
     private val shirt = stored.createItem("Hemd", listOf(travel))
     private val towel = stored.createItem("Handtuch")
@@ -22,7 +22,7 @@ class EditViewModelTest {
 
     private fun TestScope.model(): EditViewModel {
         val saves = SaveQueue(storage, backgroundScope, UnconfinedTestDispatcher(testScheduler))
-        return EditViewModel(InventoryRepository(saves).apply { open(stored) })
+        return EditViewModel(ListRepository(saves).apply { open(stored) })
     }
 
     @Test fun tagNamesAreUnique() = runTest {

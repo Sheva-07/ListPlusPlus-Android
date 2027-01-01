@@ -1,4 +1,4 @@
-package de.myxes.listplusplus.data.inventory
+package de.myxes.listplusplus.data.lists
 
 import org.json.JSONArray
 import org.json.JSONObject
@@ -37,8 +37,8 @@ class DocumentFormatTest {
     }
 
     @Test fun loadingAndSavingKeepsEveryField() {
-        val saved = InventoryJson.write(InventoryJson.read(JSONArray(document)))
+        val saved = ListJson.write(ListJson.read(JSONArray(document)))
         assertEquals(plain(JSONArray(document)), plain(JSONArray(saved)))
-        assertEquals(saved, InventoryJson.write(InventoryJson.read(JSONArray(saved))))
+        assertEquals(saved, ListJson.write(ListJson.read(JSONArray(saved))))
     }
 }

@@ -6,11 +6,11 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.myxes.listplusplus.data.backup.BackupRepository
 import de.myxes.listplusplus.data.backup.BackupSummary
-import de.myxes.listplusplus.data.inventory.InventoryFiles
-import de.myxes.listplusplus.data.inventory.InventoryJson
-import de.myxes.listplusplus.data.inventory.SaveQueue
+import de.myxes.listplusplus.data.lists.ListFiles
+import de.myxes.listplusplus.data.lists.ListJson
+import de.myxes.listplusplus.data.lists.SaveQueue
 import de.myxes.listplusplus.data.photos.PhotoStorage
-import de.myxes.listplusplus.domain.model.Inventory
+import de.myxes.listplusplus.domain.model.ListData
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
@@ -28,7 +28,7 @@ import java.io.File
 class StorageTest {
     private val context = ApplicationProvider.getApplicationContext<TestApplication>()
     private val folder = File(context.cacheDir, "storage-test").apply { deleteRecursively(); mkdirs() }
-    private val storage = InventoryFiles(File(folder, "inventory"))
+    private val storage = ListFiles(File(folder, "inventory"))
     private val scope = CoroutineScope(Dispatchers.Default)
     private val photos = PhotoStorage(context)
     private val backups = BackupRepository(context, SaveQueue(storage, scope))
@@ -50,9 +50,9 @@ class StorageTest {
         val taken = picture()
         val stored = photos.import(listOf(photos.shareableUri(taken))).single()
         created += File(stored)
-        val inventory = Inventory()
-        inventory.createItem("Kamera", listOf(inventory.createTag("Urlaub"))).photoPathList += stored
-        val snapshot = InventoryJson.write(inventory)
+        val lists = ListData()
+        lists.createItem("Kamera", listOf(lists.createTag("Urlaub"))).photoPathList += stored
+        val snapshot = ListJson.write(lists)
         storage.save(snapshot)
 
         val archive = backups.create(snapshot).also { created += it }

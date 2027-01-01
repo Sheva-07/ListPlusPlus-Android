@@ -3,12 +3,12 @@ package de.myxes.listplusplus
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.android.tools.screenshot.PreviewTest
-import de.myxes.listplusplus.data.inventory.InventoryRepository
+import de.myxes.listplusplus.data.lists.ListRepository
 import de.myxes.listplusplus.ui.edit.EditDialog
 import de.myxes.listplusplus.ui.edit.EditDialogState
 import de.myxes.listplusplus.ui.edit.EditDialogs
 import de.myxes.listplusplus.ui.preview.ScreenPreview
-import de.myxes.listplusplus.ui.preview.previewInventory
+import de.myxes.listplusplus.ui.preview.previewLists
 import org.koin.compose.koinInject
 import org.koin.dsl.module
 
@@ -49,12 +49,12 @@ fun DeleteTag() = EditSheet { EditDialog.RemoveTag(tagNamed("Urlaub")) }
 
 /** With a filter, because the sheets offer the most then. The renderer never shows the screen behind a sheet. */
 @Composable
-private fun EditSheet(dialog: InventoryRepository.() -> EditDialog) =
-    ScreenPreview(module { single { previewInventory(filter = "Urlaub") } }) {
-        val inventory = koinInject<InventoryRepository>()
-        EditDialogs(remember { EditDialogState(inventory.dialog()) })
+private fun EditSheet(dialog: ListRepository.() -> EditDialog) =
+    ScreenPreview(module { single { previewLists(filter = "Urlaub") } }) {
+        val lists = koinInject<ListRepository>()
+        EditDialogs(remember { EditDialogState(lists.dialog()) })
     }
 
-internal fun InventoryRepository.entryNamed(name: String) = current.items.first { it.name == name }.id
+internal fun ListRepository.entryNamed(name: String) = current.items.first { it.name == name }.id
 
-private fun InventoryRepository.tagNamed(name: String) = current.tags.first { it.name == name }.id
+private fun ListRepository.tagNamed(name: String) = current.tags.first { it.name == name }.id

@@ -1,9 +1,9 @@
 package de.myxes.listplusplus.ui.home
 
 import app.cash.turbine.test
-import de.myxes.listplusplus.data.inventory.InventoryRepository
-import de.myxes.listplusplus.data.inventory.SaveQueue
-import de.myxes.listplusplus.domain.model.Inventory
+import de.myxes.listplusplus.data.lists.ListRepository
+import de.myxes.listplusplus.data.lists.SaveQueue
+import de.myxes.listplusplus.domain.model.ListData
 import de.myxes.listplusplus.testing.MemoryStorage
 import de.myxes.listplusplus.ui.home.board.OpenSwipes
 import de.myxes.listplusplus.ui.home.board.RowRef
@@ -16,16 +16,16 @@ import org.junit.jupiter.api.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModelTest {
-    private val stored = Inventory()
+    private val stored = ListData()
     private val travel = stored.createTag("Urlaub")
     private val shirt = stored.createItem("Hemd", listOf(travel))
     private val towel = stored.createItem("Handtuch")
-    private lateinit var inventory: InventoryRepository
+    private lateinit var lists: ListRepository
 
     private fun TestScope.model(): HomeViewModel {
         val saves = SaveQueue(MemoryStorage(stored), backgroundScope, UnconfinedTestDispatcher(testScheduler))
-        inventory = InventoryRepository(saves).apply { open(stored) }
-        return HomeViewModel(inventory)
+        lists = ListRepository(saves).apply { open(stored) }
+        return HomeViewModel(lists)
     }
 
     private val HomeViewModel.names get() = state.value!!.items.map { it.name }
@@ -55,7 +55,7 @@ class HomeViewModelTest {
         model.onEvent(HomeEvent.ToggleTag(travel.id))
         swipes.keepShown(model.state.value!!)
         assertFalse(RowRef(false, towel.id) in swipes || RowRef(true, travel.id) in swipes)
-        inventory.removeItem(shirt.id)
+        lists.removeItem(shirt.id)
         swipes.keepShown(model.state.value!!)
         assertFalse(swipes.any)
     }

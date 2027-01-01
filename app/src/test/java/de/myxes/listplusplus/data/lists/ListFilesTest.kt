@@ -1,4 +1,4 @@
-package de.myxes.listplusplus.data.inventory
+package de.myxes.listplusplus.data.lists
 
 import org.json.JSONArray
 import org.junit.jupiter.api.Assertions.*
@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 
-class InventoryFilesTest {
+class ListFilesTest {
     @TempDir lateinit var root: File
     private val private get() = root.resolve("private")
 
@@ -19,17 +19,17 @@ class InventoryFilesTest {
 
     @Test fun theFirstDocumentIsUsedOnlyOnce() {
         var reads = 0
-        val storage = InventoryFiles(private) { reads++; document() }
+        val storage = ListFiles(private) { reads++; document() }
         assertEquals(listOf("Milch"), storage.load().items.map { it.name })
         // Later starts read private storage only.
-        InventoryFiles(private) { reads++; document() }.load()
+        ListFiles(private) { reads++; document() }.load()
         assertEquals(1, reads)
     }
 
     @Test fun lastVersionNeverWrapsOrOverwrites() {
         private.mkdirs()
         private.resolve("jsonarray99998.json").writeText(document())
-        val storage = InventoryFiles(private)
+        val storage = ListFiles(private)
         storage.save(document())
         assertThrows(IllegalStateException::class.java) { storage.save(document("new.jpg")) }
         assertEquals(document(), private.resolve("jsonarray99999.json").readText())
@@ -37,7 +37,7 @@ class InventoryFilesTest {
     }
 
     @Test fun everySaveIsANewVersion() {
-        val storage = InventoryFiles(private)
+        val storage = ListFiles(private)
         assertTrue(storage.load().items.isEmpty())
         storage.save(document())
         storage.save(document())
@@ -46,7 +46,7 @@ class InventoryFilesTest {
     }
 
     @Test fun invalidSnapshotIsNeverWritten() {
-        val storage = InventoryFiles(private)
+        val storage = ListFiles(private)
         storage.save(document())
         assertThrows(Exception::class.java) { storage.save("kaputt") }
         assertEquals(listOf("jsonarray00001.json"), versions())

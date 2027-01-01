@@ -1,10 +1,10 @@
 package de.myxes.listplusplus.data.legacy
 
-import de.myxes.listplusplus.data.inventory.InventoryJson
-import de.myxes.listplusplus.data.inventory.objects
-import de.myxes.listplusplus.domain.model.Inventory
+import de.myxes.listplusplus.data.lists.ListJson
+import de.myxes.listplusplus.data.lists.objects
 import de.myxes.listplusplus.domain.model.Item
 import de.myxes.listplusplus.domain.model.ItemList
+import de.myxes.listplusplus.domain.model.ListData
 import de.myxes.listplusplus.domain.model.Packing
 import de.myxes.listplusplus.domain.model.Tag
 import org.json.JSONArray
@@ -24,11 +24,11 @@ internal object LegacyDocument {
         constructor(list: ItemList) : this(list.id, list.name, list.items, list.packing)
     }
 
-    fun read(document: JSONArray): Inventory =
+    fun read(document: JSONArray): ListData =
         if (document.getJSONObject(0).has("tags")) readPathTags(document) else readFolders(document)
 
-    private fun readPathTags(document: JSONArray): Inventory {
-        val old = InventoryJson.readTags(document)
+    private fun readPathTags(document: JSONArray): ListData {
+        val old = ListJson.readTags(document)
         val tags = old.tags.map(::Source)
         val labels = folderNames(tags)
         return merge(Source(old), old.nextItemId, tags.groupBy { labels.getValue(it) })
@@ -39,16 +39,16 @@ internal object LegacyDocument {
         val withDescendants: List<Folder> get() = listOf(this) + children.flatMap { it.withDescendants }
     }
 
-    private fun readFolders(document: JSONArray): Inventory {
-        val items = InventoryJson.readItems(document)
+    private fun readFolders(document: JSONArray): ListData {
+        val items = ListJson.readItems(document)
         val rows = document.getJSONObject(0).getJSONArray("categories").objects()
         require(rows.isNotEmpty())
         // The ID of a folder is the ID of its parent and its own position inside of it.
         val folders = linkedMapOf<String, Folder>()
         for (row in rows) {
-            val folder = Folder(row.getString("id"), row.getString("name"), InventoryJson.readMembers(row, items))
+            val folder = Folder(row.getString("id"), row.getString("name"), ListJson.readMembers(row, items))
             if (folders.isEmpty()) {
-                require(folder.id == Inventory.ID)
+                require(folder.id == ListData.ID)
             } else {
                 val siblings = requireNotNull(folders[folder.id.dropLast(3)]).children
                 require(siblings.size < 1000 && folder.id == folder.id.dropLast(3) + Item.formatId(siblings.size))
@@ -61,9 +61,9 @@ internal object LegacyDocument {
         // A folder also showed the items of its subfolders.
         val sources = folders.values.zip(rows) { folder, row ->
             val visible = folder.withDescendants.flatMap { it.ownItems }.distinct().associateBy { it.id }
-            val order = InventoryJson.readOrder(row, visible.keys) ?: visible.keys.sortedBy { it.toInt() }
+            val order = ListJson.readOrder(row, visible.keys) ?: visible.keys.sortedBy { it.toInt() }
             folder to Source(
-                folder.id, folder.name, order.map(visible::getValue), InventoryJson.readPacking(row, visible.keys)
+                folder.id, folder.name, order.map(visible::getValue), ListJson.readPacking(row, visible.keys)
             )
         }.toMap()
         val root = folders.values.first()
@@ -75,18 +75,18 @@ internal object LegacyDocument {
         )
     }
 
-    private fun merge(all: Source, nextItemId: Int, tags: Map<String, List<Source>>): Inventory {
-        val inventory = Inventory(all.name)
-        inventory.reserveIds(nextItemId)
-        all.items.forEach { inventory.add(it) }
-        inventory.arrange(listOf(all))
+    private fun merge(all: Source, nextItemId: Int, tags: Map<String, List<Source>>): ListData {
+        val lists = ListData(all.name)
+        lists.reserveIds(nextItemId)
+        all.items.forEach { lists.add(it) }
+        lists.arrange(listOf(all))
         for ((name, sources) in tags) {
             val first = sources.firstOrNull { it.name == name } ?: sources.first()
             val tag = Tag(name, first.id)
-            inventory.add(tag)
+            lists.add(tag)
             tag.arrange(listOf(first) + (sources - first))
         }
-        return inventory
+        return lists
     }
 
     private fun ItemList.arrange(sources: List<Source>) {

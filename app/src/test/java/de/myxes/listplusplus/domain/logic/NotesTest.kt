@@ -1,10 +1,10 @@
 package de.myxes.listplusplus.domain.logic
 
-import de.myxes.listplusplus.data.inventory.InventoryJson
+import de.myxes.listplusplus.data.lists.ListJson
 import de.myxes.listplusplus.domain.model.Appointment
 import de.myxes.listplusplus.domain.model.HistoryEntry
-import de.myxes.listplusplus.domain.model.Inventory
 import de.myxes.listplusplus.domain.model.Item
+import de.myxes.listplusplus.domain.model.ListData
 import de.myxes.listplusplus.testing.reload
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
@@ -37,7 +37,7 @@ class NotesTest {
         assertEquals(text, result.noteText())
         assertEquals(listOf(date, completed), result.filter { it.appointment != null })
         assertSame(result, result.withNoteText(text))
-        assertEquals(result, InventoryJson.readHistory(InventoryJson.writeHistory(result)))
+        assertEquals(result, ListJson.readHistory(ListJson.writeHistory(result)))
     }
 
     @Test fun changingMiddleNotePreservesAdjacentTimestamps() {
@@ -47,20 +47,20 @@ class NotesTest {
     }
 
     @Test fun clearingNotesLeavesAppointmentOnly() {
-        val inventory = Inventory()
-        val item = inventory.createItem("Arzt")
+        val lists = ListData()
+        val item = lists.createItem("Arzt")
         item.history.addAll(listOf(date, HistoryEntry("privat")).withNoteText(""))
-        val saved = reload(inventory).items.single()
+        val saved = reload(lists).items.single()
         assertEquals(listOf(date), saved.history)
         assertEquals("", saved.history.noteText())
         assertFalse(saved.comment.contains("privat"))
     }
 
     @Test fun longCommentRoundTrip() {
-        val inventory = Inventory()
+        val lists = ListData()
         val text = "Training 🏃\n\n".repeat(3000)
-        inventory.createItem("Lang").history.add(HistoryEntry(text))
-        val saved = reload(inventory).items.single()
+        lists.createItem("Lang").history.add(HistoryEntry(text))
+        val saved = reload(lists).items.single()
         assertEquals(text, saved.history.noteText())
         assertEquals(text, saved.comment)
     }

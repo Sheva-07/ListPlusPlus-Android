@@ -45,7 +45,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.myxes.listplusplus.R
-import de.myxes.listplusplus.domain.model.InventoryState
+import de.myxes.listplusplus.domain.model.ListState
 import de.myxes.listplusplus.domain.model.TagSummary
 import de.myxes.listplusplus.ui.backup.BackupActions
 import de.myxes.listplusplus.ui.backup.rememberBackupActions
@@ -64,7 +64,7 @@ import de.myxes.listplusplus.ui.home.board.BoardState
 import de.myxes.listplusplus.ui.home.board.OpenSwipes
 import de.myxes.listplusplus.ui.home.board.RowRef
 import de.myxes.listplusplus.ui.preview.ScreenPreview
-import de.myxes.listplusplus.ui.preview.previewInventory
+import de.myxes.listplusplus.ui.preview.previewLists
 import de.myxes.listplusplus.ui.theme.ListColors
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterNotNull
@@ -204,7 +204,7 @@ fun HomeScreen(
 /** Number of shown entries as the subtitle, while a filter is active. */
 @Composable
 private fun HomeTopBar(
-    state: InventoryState,
+    state: ListState,
     backup: BackupActions,
     onEvent: (HomeEvent) -> Unit,
     onOpenAgenda: () -> Unit,
@@ -307,6 +307,6 @@ internal fun HomePreview() = ScreenPreview {
 
 @Preview
 @Composable
-internal fun FilteredHomePreview() = ScreenPreview(module { single { previewInventory(filter = "Urlaub") } }) {
+internal fun FilteredHomePreview() = ScreenPreview(module { single { previewLists(filter = "Urlaub") } }) {
     HomeScreen(onOpenItem = {}, onOpenAgenda = {}, onOpenSearch = {})
 }

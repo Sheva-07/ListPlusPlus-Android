@@ -2,9 +2,9 @@ package de.myxes.listplusplus.ui.search
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
-import de.myxes.listplusplus.data.inventory.InventoryRepository
+import de.myxes.listplusplus.data.lists.ListRepository
 import de.myxes.listplusplus.data.settings.SettingsRepository
-import de.myxes.listplusplus.domain.logic.InventorySearch
+import de.myxes.listplusplus.domain.logic.ListSearch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
@@ -14,7 +14,7 @@ import kotlinx.coroutines.launch
 
 /** [appScope] outlives the screen, so that its last search term is still stored after it was closed. */
 class SearchViewModel(
-    private val inventory: InventoryRepository,
+    private val lists: ListRepository,
     private val settings: SettingsRepository,
     private val appScope: CoroutineScope,
     private val savedState: SavedStateHandle
@@ -23,8 +23,8 @@ class SearchViewModel(
 
     override val recent = settings.recentSearches.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    // The index is rebuilt only when the inventory changes, not on every key press.
-    private val index = inventory.state.map { state -> state?.let { InventorySearch(inventory.current) } }
+    // The index is rebuilt only when the lists change, not on every key press.
+    private val index = lists.state.map { state -> state?.let { ListSearch(lists.current) } }
 
     override val uiState = combine(index, query) { index, query ->
         val results = index?.find(query) ?: return@combine SearchUiState(query)
@@ -37,7 +37,7 @@ class SearchViewModel(
         SearchUiState(
             query = query,
             entries = results.items.map { item ->
-                val origin = inventory.current.tagsOf(item).joinToString(" · ") { it.name }
+                val origin = lists.current.tagsOf(item).joinToString(" · ") { it.name }
                 SearchHit(item.id, item.name, origin.ifEmpty { null }, notes[item]?.excerpt)
             }.ranked(),
             tags = results.tags.map { tag ->

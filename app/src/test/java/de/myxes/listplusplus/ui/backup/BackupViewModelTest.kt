@@ -2,11 +2,11 @@ package de.myxes.listplusplus.ui.backup
 
 import de.myxes.listplusplus.data.backup.BackupRepository
 import de.myxes.listplusplus.data.backup.BackupSummary
-import de.myxes.listplusplus.data.inventory.InventoryRepository
-import de.myxes.listplusplus.data.inventory.SaveQueue
+import de.myxes.listplusplus.data.lists.ListRepository
+import de.myxes.listplusplus.data.lists.SaveQueue
 import de.myxes.listplusplus.data.settings.SettingsRepository
 import de.myxes.listplusplus.domain.logic.comment
-import de.myxes.listplusplus.domain.model.Inventory
+import de.myxes.listplusplus.domain.model.ListData
 import de.myxes.listplusplus.testing.MemoryPreferences
 import de.myxes.listplusplus.testing.MemoryStorage
 import kotlinx.coroutines.Dispatchers
@@ -33,7 +33,7 @@ class BackupViewModelTest {
 
     private val storage = MemoryStorage()
     private val settings = SettingsRepository(MemoryPreferences())
-    private lateinit var inventory: InventoryRepository
+    private lateinit var lists: ListRepository
     private lateinit var backups: BackupRepository
 
     @BeforeEach fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -42,10 +42,10 @@ class BackupViewModelTest {
     private fun TestScope.model(): BackupViewModel {
         val dispatcher = UnconfinedTestDispatcher(testScheduler)
         val saves = SaveQueue(storage, backgroundScope, dispatcher)
-        inventory = InventoryRepository(saves).apply { open(Inventory()) }
+        lists = ListRepository(saves).apply { open(ListData()) }
         backups = BackupRepository(saves, folder.resolve("cache"), photos, folder.resolve("old"),
             openInput = { null }, openOutput = { null }, uriFor = { error("Not shared") }, io = dispatcher)
-        return BackupViewModel(backups, inventory, settings)
+        return BackupViewModel(backups, lists, settings)
     }
 
     private fun BackupViewModel.createBackup(): File {
@@ -53,20 +53,20 @@ class BackupViewModelTest {
         return (state.value as BackupState.Ready).file
     }
 
-    @Test fun loadingABackupReplacesTheInventoryAsANewVersion() = runTest {
+    @Test fun loadingABackupReplacesTheListsAsANewVersion() = runTest {
         val model = model()
-        val towel = inventory.createItem("Handtuch", emptySet())
-        inventory.addPhotos(towel.id, listOf(photos.resolve("a.jpg").apply { writeText("Foto") }.path))
+        val towel = lists.createItem("Handtuch", emptySet())
+        lists.addPhotos(towel.id, listOf(photos.resolve("a.jpg").apply { writeText("Foto") }.path))
         val file = model.createBackup()
         assertEquals(BackupSummary(items = 1, tags = 0, photos = 1), backups.summarize(file))
 
-        inventory.removeItem(towel.id)
-        inventory.createItem("Seife", emptySet())
+        lists.removeItem(towel.id)
+        lists.createItem("Seife", emptySet())
         val versions = storage.writes.size
         model.onEvent(BackupEvent.Restore(file))
 
         assertEquals(BackupState.Restored, model.state.value)
-        assertEquals(listOf("Handtuch"), inventory.state.value!!.items.map { it.name })
+        assertEquals(listOf("Handtuch"), lists.state.value!!.items.map { it.name })
         assertEquals(versions + 1, storage.writes.size)
         // The photo is a copy of its own, so that deleting the first one does not matter.
         val photo = File(storage.saved().items.single().photoPathList.single())
@@ -76,26 +76,26 @@ class BackupViewModelTest {
 
     @Test fun aFailedRestoreKeepsEverythingAndCanBeRetried() = runTest {
         val model = model()
-        val towel = inventory.createItem("Handtuch", emptySet())
-        inventory.addPhotos(towel.id, listOf(photos.resolve("a.jpg").apply { writeText("Foto") }.path))
+        val towel = lists.createItem("Handtuch", emptySet())
+        lists.addPhotos(towel.id, listOf(photos.resolve("a.jpg").apply { writeText("Foto") }.path))
         val file = model.createBackup()
-        inventory.renameItem(towel.id, "Badetuch")
+        lists.renameItem(towel.id, "Badetuch")
 
         storage.fail = true
         model.onEvent(BackupEvent.Restore(file))
         assertEquals(BackupState.RestoreFailed(file), model.state.value)
-        assertEquals(listOf("Badetuch"), inventory.state.value!!.items.map { it.name })
+        assertEquals(listOf("Badetuch"), lists.state.value!!.items.map { it.name })
         assertEquals(listOf("a.jpg"), photos.list()!!.toList())
 
         storage.fail = false
         model.onEvent(BackupEvent.Restore(file))
         assertEquals(BackupState.Restored, model.state.value)
-        assertEquals(listOf("Handtuch"), inventory.state.value!!.items.map { it.name })
+        assertEquals(listOf("Handtuch"), lists.state.value!!.items.map { it.name })
     }
 
     @Test fun aMissingPhotoIsReportedAndLeavesNoFile() = runTest {
         val model = model()
-        inventory.addPhotos(inventory.createItem("Handtuch", emptySet()).id, listOf(photos.resolve("weg.jpg").path))
+        lists.addPhotos(lists.createItem("Handtuch", emptySet()).id, listOf(photos.resolve("weg.jpg").path))
         model.onEvent(BackupEvent.Create)
         assertEquals(BackupState.Failed(missingPhoto = true), model.state.value)
         assertTrue(folder.resolve("cache/shared-backups").list()!!.isEmpty())

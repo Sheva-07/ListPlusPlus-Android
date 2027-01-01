@@ -41,7 +41,7 @@ Die Referenzbilder entstehen unter Windows, und auch GitHub prüft sie unter Win
 
 ## UI-Tests
 
-`InventoryUiTest` bedient die Compose-Oberfläche auf einem Gerät oder Emulator. `FakeRunner` startet statt `ListApplication` eine `TestApplication`. Sie ersetzt im Koin-Modul den Speicher durch ein `FakeInventory` und verwendet eigene Einstellungen. Das Testinventar verwendet erfundene Daten. Keine privaten JSON-Dateien oder Fotos als Testdaten ablegen.
+`ListUiTest` bedient die Compose-Oberfläche auf einem Gerät oder Emulator. `FakeRunner` startet statt `ListApplication` eine `TestApplication`. Sie ersetzt im Koin-Modul den Speicher durch ein `FakeLists` und verwendet eigene Einstellungen. Die Testlisten enthalten erfundene Daten. Keine privaten JSON-Dateien oder Fotos als Testdaten ablegen.
 
 ```powershell
 .\gradlew.bat :app:connectedDebugAndroidTest
