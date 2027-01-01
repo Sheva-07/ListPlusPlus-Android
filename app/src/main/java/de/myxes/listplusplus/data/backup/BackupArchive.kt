@@ -1,6 +1,6 @@
 package de.myxes.listplusplus.data.backup
 
-import de.myxes.listplusplus.data.inventory.InventoryJson
+import de.myxes.listplusplus.data.lists.ListJson
 import net.lingala.zip4j.ZipFile
 import net.lingala.zip4j.io.outputstream.ZipOutputStream
 import net.lingala.zip4j.model.ZipParameters
@@ -17,7 +17,8 @@ internal object BackupArchive {
     private const val JSON_LIMIT = 32L * 1024 * 1024
     private const val PHOTO_LIMIT = 256L * 1024 * 1024
     private const val MAX_PHOTOS = 10_000
-    private const val INVENTORY = "inventory.json"
+    /** This name must not change, or earlier backups can no longer be read. */
+    private const val LISTS = "inventory.json"
     private val photoName = Regex("images/[0-9]{1,5}[.]jpg")
 
     class MissingPhoto : Exception()
@@ -43,7 +44,7 @@ internal object BackupArchive {
                 check(it.copyTo(zip) == size)
                 zip.closeEntry()
             }
-            entry(INVENTORY, json.inputStream(), json.size.toLong())
+            entry(LISTS, json.inputStream(), json.size.toLong())
             for ((file, name) in files) entry(name, file.inputStream(), file.length())
         }
         // Read back every entry before offering the archive for saving or sharing.
@@ -85,7 +86,7 @@ internal object BackupArchive {
                 }
             }
             val json = ByteArrayOutputStream()
-            unpack(INVENTORY, json, JSON_LIMIT)
+            unpack(LISTS, json, JSON_LIMIT)
             val data = JSONArray(json.toString("UTF-8"))
             val names = linkedSetOf<String>()
             mapPhotos(data) { name ->
@@ -110,7 +111,7 @@ internal object BackupArchive {
 
     /** Checks the document and replaces every photo path in it. */
     private fun mapPhotos(data: JSONArray, replace: (String) -> String) {
-        InventoryJson.read(data)
+        ListJson.read(data)
         val items = data.getJSONObject(1).getJSONArray("items")
         for (i in 0 until items.length()) {
             val item = items.getJSONObject(i)

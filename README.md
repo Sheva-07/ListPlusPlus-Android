@@ -37,10 +37,10 @@ Alle Bilder zeigen erfundene Daten. Die Standbilder stammen aus den Screenshot-T
 ```
 app/src/main/java/de/myxes/listplusplus/
   domain/        Was die App ausmacht, ohne Android, Compose und JSON
-    model/         Inventar, Tags, Einträge, Termine
+    model/         Listen, Tags, Einträge, Termine
     logic/         Regeln: Filter, Suche, Terminübersicht, Kommentare, Telefonnummern
   data/          Alles, was gespeichert wird
-    inventory/     Das Inventar: InventoryRepository, JSON-Format, Versionen, Warteschlange
+    lists/         Die Listen: ListRepository, JSON-Format, Versionen, Warteschlange
     photos/        Fotos
     backup/        Sicherungen
     settings/      Einstellungen
@@ -71,7 +71,7 @@ Ein Bereich mit eigenem Zustand besteht aus drei Dateien:
 Die App folgt MVVM. `ui` kennt `domain` und `data`, `data` kennt `domain`, `domain` kennt keines der beiden. Composables benutzen nur die APIs ihrer ViewModels, nie ein Repository. Dateien liest und schreibt nur `data`. Die Daten fließen in eine Richtung:
 
 1. Ein Composable meldet eine Aktion an das ViewModel, auf der Übersicht als `HomeEvent`.
-2. `InventoryRepository` ändert das Modell und veröffentlicht einen unveränderlichen `InventoryState` als `StateFlow`.
+2. `ListRepository` ändert das Modell und veröffentlicht einen unveränderlichen `ListState` als `StateFlow`.
 3. Die Oberfläche liest ihn mit `collectAsStateWithLifecycle`.
 4. `SaveQueue` schreibt den neuen Stand im Hintergrund.
 
@@ -89,8 +89,8 @@ Soll eine Ansicht künftig anders aussehen, wird ihr Referenzbild im selben Pull
 
 | Aufgabe | Lösung | Code |
 |---|---|---|
-| Schreibvorgänge dürfen sich nicht überholen | Ein `Channel`, den genau eine Coroutine im Application-Scope abarbeitet. Das Schließen eines Bildschirms bricht kein Speichern ab. | `data/inventory/SaveQueue.kt` |
-| Fehlgeschlagenes Speichern anzeigen | `StateFlow<Boolean>`, die Oberfläche bietet „Erneut versuchen“ an | `data/inventory/SaveQueue.kt` |
+| Schreibvorgänge dürfen sich nicht überholen | Ein `Channel`, den genau eine Coroutine im Application-Scope abarbeitet. Das Schließen eines Bildschirms bricht kein Speichern ab. | `data/lists/SaveQueue.kt` |
+| Fehlgeschlagenes Speichern anzeigen | `StateFlow<Boolean>`, die Oberfläche bietet „Erneut versuchen“ an | `data/lists/SaveQueue.kt` |
 | Einmalige Ereignisse (zum neuen Eintrag scrollen) | `Channel` mit `receiveAsFlow`, damit sie sich beim Drehen nicht wiederholen | `ui/edit/EditViewModel.kt` |
 | Suche beim Tippen | `combine` aus Suchindex und Eingabe, `stateIn` mit `WhileSubscribed`. Der Index entsteht nur bei Datenänderungen neu. | `ui/search/SearchViewModel.kt` |
 | Einstellungen | DataStore als Flow, inklusive Migration der früheren SharedPreferences | `data/settings/SettingsRepository.kt` |

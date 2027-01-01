@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.StateFlow
 
 /** What [ListPlusPlusApp] uses. The app binds [AppViewModel] to it. */
 abstract class AppViewModelApi : ViewModel() {
-    /** The screens need a loaded inventory. */
+    /** The screens need loaded lists. */
     abstract val loaded: StateFlow<Boolean>
     abstract val loadFailed: StateFlow<Boolean>
 

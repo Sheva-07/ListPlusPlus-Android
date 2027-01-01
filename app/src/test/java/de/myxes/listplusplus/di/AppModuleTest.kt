@@ -4,7 +4,7 @@ import android.content.ContextWrapper
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import de.myxes.listplusplus.data.backup.BackupRepository
-import de.myxes.listplusplus.data.inventory.InventoryStorage
+import de.myxes.listplusplus.data.lists.ListStorage
 import de.myxes.listplusplus.data.photos.PhotoStorage
 import de.myxes.listplusplus.data.settings.SettingsRepository
 import de.myxes.listplusplus.testing.MemoryPreferences
@@ -52,7 +52,7 @@ class AppModuleTest {
 
     /** Replaces only what needs a device. */
     private val replacements = module {
-        single<InventoryStorage> { MemoryStorage() }
+        single<ListStorage> { MemoryStorage() }
         single { SettingsRepository(MemoryPreferences()) }
         single { PhotoStorage(ContextWrapper(null)) }
         single {

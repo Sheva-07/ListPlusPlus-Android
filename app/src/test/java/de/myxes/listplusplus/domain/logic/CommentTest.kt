@@ -1,6 +1,6 @@
 package de.myxes.listplusplus.domain.logic
 
-import de.myxes.listplusplus.data.inventory.InventoryJson
+import de.myxes.listplusplus.data.lists.ListJson
 import de.myxes.listplusplus.domain.model.Appointment
 import de.myxes.listplusplus.domain.model.HistoryEntry
 import org.json.JSONArray
@@ -19,7 +19,7 @@ class CommentTest {
     }
 
     @Test fun newEntriesOmitCreationTimestamp() {
-        val rows = InventoryJson.writeHistory(listOf(HistoryEntry("Notiz"), HistoryEntry("Training", appointment = date)))
+        val rows = ListJson.writeHistory(listOf(HistoryEntry("Notiz"), HistoryEntry("Training", appointment = date)))
         assertFalse(rows.getJSONObject(0).has("created"))
         assertFalse(rows.getJSONObject(1).has("created"))
         assertEquals("14:30", rows.getJSONObject(1).getString("time"))
@@ -27,7 +27,7 @@ class CommentTest {
 
     @Test fun olderTimestampSurvivesSaving() {
         val rows = JSONArray("""[{"text":"Notiz","created":"2026-12-15T21:40:15"}]""")
-        val saved = InventoryJson.writeHistory(InventoryJson.readHistory(rows))
+        val saved = ListJson.writeHistory(ListJson.readHistory(rows))
         assertEquals("2026-12-15T21:40:15", saved.getJSONObject(0).getString("created"))
     }
 
@@ -36,13 +36,13 @@ class CommentTest {
     private val entries = listOf(HistoryEntry("Training\nSchuhe"), entry)
 
     @Test fun inlineDateSurvivesJson() {
-        val json = InventoryJson.writeHistory(entries)
+        val json = ListJson.writeHistory(entries)
         assertEquals("comment", json.getJSONObject(0).getString("type"))
         val row = json.getJSONObject(1)
         assertEquals("appointment", row.getString("type"))
         assertEquals("2026-12-17", row.getString("date"))
         assertEquals("14:30", row.getString("time"))
-        val restored = InventoryJson.readHistory(JSONArray(json.toString()))
+        val restored = ListJson.readHistory(JSONArray(json.toString()))
         assertEquals(entries, restored)
         assertEquals("Training\n17.12.2026 14:30\nSchuhe", restored.commentText())
     }
@@ -70,7 +70,7 @@ class CommentTest {
 
     @Test fun legacyEntryWithoutType() {
         val rows = JSONArray("""[{"text":"Test","date":"2026-12-17","time":"14:30"}]""")
-        assertEquals("17.12.2026 14:30 Test", InventoryJson.readHistory(rows).commentText())
+        assertEquals("17.12.2026 14:30 Test", ListJson.readHistory(rows).commentText())
     }
 
     @ParameterizedTest @ValueSource(strings = ["00:00", "09:05", "23:59", "12:30"])
@@ -87,7 +87,7 @@ class CommentTest {
         val old = listOf(HistoryEntry("Training"), entry.copy(lineIndex = null))
         val text = old.commentText()
         val added = old.insertAppointment(text, text.length, date.inlineDate(), date.copy(time = LocalTime.NOON))
-        val restored = InventoryJson.readHistory(InventoryJson.writeHistory(added))
+        val restored = ListJson.readHistory(ListJson.writeHistory(added))
         assertEquals("Training\n17.12.2026 14:30\n17.12.2026 12:00", restored.commentText())
         assertEquals("", restored.last().text)
         assertEquals("HOUR", restored[1].reminder)

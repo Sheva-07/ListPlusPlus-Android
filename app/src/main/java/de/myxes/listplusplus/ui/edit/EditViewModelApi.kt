@@ -1,15 +1,15 @@
 package de.myxes.listplusplus.ui.edit
 
 import androidx.lifecycle.ViewModel
-import de.myxes.listplusplus.domain.model.InventoryState
+import de.myxes.listplusplus.domain.model.ListState
 import de.myxes.listplusplus.domain.model.Tag
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 
 /** What [EditDialogs] uses. The app binds [EditViewModel] to it, the previews an invented one. */
 abstract class EditViewModelApi : ViewModel() {
-    /** Null until an inventory is loaded. */
-    abstract val state: StateFlow<InventoryState?>
+    /** Null until the lists are loaded. */
+    abstract val state: StateFlow<ListState?>
 
     /** Emits the ID of every new entry once. */
     abstract val created: Flow<String>

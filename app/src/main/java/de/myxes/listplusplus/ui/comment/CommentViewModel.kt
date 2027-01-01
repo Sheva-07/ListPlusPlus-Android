@@ -5,8 +5,8 @@ import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
-import de.myxes.listplusplus.data.inventory.InventoryJson
-import de.myxes.listplusplus.data.inventory.InventoryRepository
+import de.myxes.listplusplus.data.lists.ListJson
+import de.myxes.listplusplus.data.lists.ListRepository
 import de.myxes.listplusplus.domain.logic.comment
 import de.myxes.listplusplus.domain.logic.commentText
 import de.myxes.listplusplus.domain.logic.editedComment
@@ -23,18 +23,18 @@ import org.json.JSONArray
  * staged together with it and only stored when the editor is closed with "Speichern".
  */
 class CommentViewModel(
-    private val inventory: InventoryRepository,
+    private val lists: ListRepository,
     private val savedState: SavedStateHandle
 ) : CommentViewModelApi() {
     private val itemId: String = checkNotNull(savedState["id"])
-    private val item get() = inventory.item(itemId)
+    private val item get() = lists.item(itemId)
 
     override val title = item?.name.orEmpty()
     private val initial = item?.comment.orEmpty()
     override val draft = TextFieldState(savedState["draft"] ?: initial)
 
     private var staged: List<HistoryEntry>? =
-        savedState.get<String>("staged")?.let { InventoryJson.readHistory(JSONArray(it)) }
+        savedState.get<String>("staged")?.let { ListJson.readHistory(JSONArray(it)) }
     private val history get() = staged ?: item?.history?.toList().orEmpty()
 
     override val changed get() = draft.text.toString() != initial
@@ -62,12 +62,12 @@ class CommentViewModel(
 
     override fun stage(entries: List<HistoryEntry>): Int {
         staged = entries
-        savedState["staged"] = InventoryJson.writeHistory(entries).toString()
+        savedState["staged"] = ListJson.writeHistory(entries).toString()
         val rendered = entries.commentText()
         draft.setTextAndPlaceCursorAtEnd(rendered)
         val line = requireNotNull(entries.last().lineIndex)
         return rendered.lineSequence().take(line + 1).joinToString("\n").length
     }
 
-    override fun save(entries: List<HistoryEntry>) = inventory.updateHistory(itemId, entries)
+    override fun save(entries: List<HistoryEntry>) = lists.updateHistory(itemId, entries)
 }

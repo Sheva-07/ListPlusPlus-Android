@@ -1,6 +1,6 @@
-package de.myxes.listplusplus.data.inventory
+package de.myxes.listplusplus.data.lists
 
-import de.myxes.listplusplus.domain.model.Inventory
+import de.myxes.listplusplus.domain.model.ListData
 import de.myxes.listplusplus.testing.MemoryStorage
 import de.myxes.listplusplus.testing.read
 import kotlinx.coroutines.CoroutineStart
@@ -20,16 +20,16 @@ class SaveQueueTest {
     private fun TestScope.queue(storage: MemoryStorage) =
         SaveQueue(storage, backgroundScope, StandardTestDispatcher(testScheduler))
 
-    private fun inventory(name: String): String {
-        val inventory = Inventory()
-        inventory.createItem(name)
-        return InventoryJson.write(inventory)
+    private fun lists(name: String): String {
+        val lists = ListData()
+        lists.createItem(name)
+        return ListJson.write(lists)
     }
 
     @Test fun cancelledLoadDoesNotCancelPendingWrites() = runTest {
         val storage = MemoryStorage()
         val queue = queue(storage)
-        queue.save(inventory("Hemd"))
+        queue.save(lists("Hemd"))
         val load = launch { queue.load() }
         load.cancelAndJoin()
         runCurrent()
@@ -40,13 +40,13 @@ class SaveQueueTest {
         val storage = MemoryStorage()
         val queue = queue(storage)
         storage.fail = true
-        queue.save(inventory("Alt"))
+        queue.save(lists("Alt"))
         queue.retry()
         runCurrent()
         assertTrue(queue.unsaved.value)
 
         storage.fail = false
-        val latest = inventory("Neu")
+        val latest = lists("Neu")
         queue.save(latest)
         queue.retry()
         runCurrent()
@@ -57,11 +57,11 @@ class SaveQueueTest {
     @Test fun earlierSaveCannotConfirmAFailedRestore() = runTest {
         val storage = MemoryStorage()
         val queue = queue(storage)
-        val original = inventory("Original")
+        val original = lists("Original")
         queue.save(original)
         runCurrent()
         storage.fail = true
-        val restore = runCatching { queue.restore(inventory("Sicherung")) }
+        val restore = runCatching { queue.restore(lists("Sicherung")) }
         assertTrue(restore.exceptionOrNull() is IllegalStateException)
         assertFalse(queue.unsaved.value)
         assertEquals(listOf(original), storage.writes)
@@ -70,9 +70,9 @@ class SaveQueueTest {
     @Test fun rejectedBackupPreservesUnsavedEditsForRetry() = runTest {
         val storage = MemoryStorage().apply { fail = true }
         val queue = queue(storage)
-        val edit = inventory("Bearbeitet")
+        val edit = lists("Bearbeitet")
         queue.save(edit)
-        assertTrue(runCatching { queue.restore(inventory("Sicherung")) }.isFailure)
+        assertTrue(runCatching { queue.restore(lists("Sicherung")) }.isFailure)
         assertTrue(queue.unsaved.value)
         storage.fail = false
         queue.retry()
@@ -83,11 +83,11 @@ class SaveQueueTest {
     @Test fun restoreCommitsOnceAndSupersedesPendingEdits() = runTest {
         val storage = MemoryStorage().apply { fail = true }
         val queue = queue(storage)
-        queue.save(inventory("Fehlgeschlagene Änderung"))
+        queue.save(lists("Fehlgeschlagene Änderung"))
         runCurrent()
         storage.fail = false
         // Undispatched, so that the restore is queued before the retry.
-        val restored = async(start = CoroutineStart.UNDISPATCHED) { queue.restore(inventory("Sicherung")) }
+        val restored = async(start = CoroutineStart.UNDISPATCHED) { queue.restore(lists("Sicherung")) }
         queue.retry()
         assertEquals("Sicherung", restored.await().items.single().name)
         runCurrent()
@@ -98,10 +98,10 @@ class SaveQueueTest {
     @Test fun queuedUpdatesAreWrittenAndReadInOrder() = runTest {
         val storage = MemoryStorage()
         val queue = queue(storage)
-        val inventory = Inventory()
+        val lists = ListData()
         repeat(8) {
-            inventory.createItem("Artikel $it")
-            queue.save(InventoryJson.write(inventory))
+            lists.createItem("Artikel $it")
+            queue.save(ListJson.write(lists))
         }
         assertEquals(8, queue.load().items.size)
         assertEquals((1..8).toList(), storage.writes.map { read(it).items.size })

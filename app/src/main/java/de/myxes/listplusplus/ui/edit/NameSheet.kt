@@ -36,7 +36,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import de.myxes.listplusplus.R
-import de.myxes.listplusplus.domain.model.InventoryState
+import de.myxes.listplusplus.domain.model.ListState
 import de.myxes.listplusplus.ui.components.DialogButton
 import de.myxes.listplusplus.ui.components.GradientChip
 import de.myxes.listplusplus.ui.components.ListSheet
@@ -45,7 +45,7 @@ import de.myxes.listplusplus.ui.components.ListSheet
 internal fun NameSheet(
     request: EditDialog.Name,
     model: EditViewModelApi,
-    state: InventoryState,
+    state: ListState,
     onDismiss: () -> Unit
 ) {
     val isTag = request.isTag

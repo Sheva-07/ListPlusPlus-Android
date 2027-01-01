@@ -43,8 +43,8 @@ class Drag(
 data class EdgeScroll(val list: LazyListState, val direction: Int)
 
 /**
- * What the board shows on top of the inventory state: the row whose connections are lit up
- * and the entry being dragged. None of it changes the inventory before the drop.
+ * What the board shows on top of the list state: the row whose connections are lit up
+ * and the entry being dragged. None of it changes the lists before the drop.
  */
 @Stable
 class BoardState(

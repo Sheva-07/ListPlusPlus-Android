@@ -2,7 +2,7 @@ package de.myxes.listplusplus.ui.home.board
 
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.mutableStateSetOf
-import de.myxes.listplusplus.domain.model.InventoryState
+import de.myxes.listplusplus.domain.model.ListState
 
 /** The rows of both columns whose buttons are revealed. Several can be open at the same time. */
 @Stable
@@ -19,7 +19,7 @@ internal class OpenSwipes {
     fun close() = rows.clear()
 
     /** Forgets rows that were deleted or filtered out. Otherwise Back would first close something invisible. */
-    fun keepShown(state: InventoryState) {
+    fun keepShown(state: ListState) {
         if (rows.isEmpty()) return
         val shown = state.tags.mapTo(hashSetOf()) { RowRef(true, it.id) }
         state.items.mapTo(shown) { RowRef(false, it.id) }

@@ -1,7 +1,7 @@
 package de.myxes.listplusplus.ui.app
 
 import androidx.lifecycle.viewModelScope
-import de.myxes.listplusplus.data.inventory.InventoryRepository
+import de.myxes.listplusplus.data.lists.ListRepository
 import de.myxes.listplusplus.data.settings.SettingsRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -15,14 +15,14 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/** Loads the inventory when the app is opened and forgets it when the app is closed. */
+/** Loads the lists when the app is opened and forgets them when the app is closed. */
 class AppViewModel(
-    private val inventory: InventoryRepository,
+    private val lists: ListRepository,
     private val settings: SettingsRepository
 ) : AppViewModelApi() {
-    override val loaded = inventory.state.map { it != null }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, inventory.isLoaded)
-    override val unsaved = inventory.unsaved
+    override val loaded = lists.state.map { it != null }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, lists.isLoaded)
+    override val unsaved = lists.unsaved
 
     private val _loadFailed = MutableStateFlow(false)
     override val loadFailed = _loadFailed.asStateFlow()
@@ -30,20 +30,20 @@ class AppViewModel(
     private var loading: Job? = null
 
     init {
-        settings.tagUses.onEach(inventory::updateTagUses).launchIn(viewModelScope)
+        settings.tagUses.onEach(lists::updateTagUses).launchIn(viewModelScope)
         // Not only at the start: if the app is closed and reopened at once, the previous view model
-        // may forget the inventory when this one is already using it.
-        inventory.state.onEach { if (it == null) load() }.launchIn(viewModelScope)
+        // may forget the lists when this one is already using them.
+        lists.state.onEach { if (it == null) load() }.launchIn(viewModelScope)
     }
 
     override fun load() {
-        if (loading?.isActive == true || inventory.isLoaded) return
+        if (loading?.isActive == true || lists.isLoaded) return
         loading = viewModelScope.launch {
             _loadFailed.value = false
             try {
                 // Read first, so that the tag column does not reorder right after it appears.
-                inventory.updateTagUses(settings.tagUses.first())
-                inventory.load()
+                lists.updateTagUses(settings.tagUses.first())
+                lists.load()
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -52,9 +52,9 @@ class AppViewModel(
         }
     }
 
-    override fun retrySave() = inventory.retrySave()
+    override fun retrySave() = lists.retrySave()
 
-    override fun selectTag(id: String) = inventory.select(id)
+    override fun selectTag(id: String) = lists.select(id)
 
-    override fun onCleared() = inventory.close()
+    override fun onCleared() = lists.close()
 }

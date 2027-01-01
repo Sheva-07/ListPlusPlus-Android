@@ -6,9 +6,9 @@ import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import de.myxes.listplusplus.data.inventory.InventoryJson
+import de.myxes.listplusplus.data.lists.ListJson
 import de.myxes.listplusplus.domain.logic.comment
-import de.myxes.listplusplus.domain.model.Inventory
+import de.myxes.listplusplus.domain.model.ListData
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -18,7 +18,7 @@ import org.junit.runner.RunWith
 
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
-class InventoryUiTest {
+class ListUiTest {
     @get:Rule val compose = createEmptyComposeRule()
 
     private lateinit var screen: ActivityScenario<MainActivity>
@@ -46,8 +46,8 @@ class InventoryUiTest {
     }
 
     private fun entryNames() = storage.saved().items.map { it.name }
-    private fun tagsOf(name: String) = storage.saved().let { inventory ->
-        inventory.tagsOf(inventory.items.single { it.name == name }).map { it.name }
+    private fun tagsOf(name: String) = storage.saved().let { lists ->
+        lists.tagsOf(lists.items.single { it.name == name }).map { it.name }
     }
 
     private fun waitForSave(condition: () -> Boolean) =
@@ -152,9 +152,9 @@ class InventoryUiTest {
 
     @Test fun holdingAnEntryBelowTheListScrollsIt() {
         screen.close()
-        val inventory = Inventory()
-        repeat(40) { inventory.createItem("Eintrag $it") }
-        storage.snapshot = InventoryJson.write(inventory)
+        val lists = ListData()
+        repeat(40) { lists.createItem("Eintrag $it") }
+        storage.snapshot = ListJson.write(lists)
         launch()
         val list = compose.onNodeWithTag("entryList").fetchSemanticsNode().boundsInRoot
         val from = entry("Eintrag 1").fetchSemanticsNode().boundsInRoot.center

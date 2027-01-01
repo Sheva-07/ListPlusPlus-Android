@@ -1,6 +1,6 @@
-package de.myxes.listplusplus.data.inventory
+package de.myxes.listplusplus.data.lists
 
-import de.myxes.listplusplus.domain.model.Inventory
+import de.myxes.listplusplus.domain.model.ListData
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -17,7 +17,7 @@ import org.json.JSONArray
  * That coroutine lives in the application scope, so closing a screen never cancels a queued save.
  */
 class SaveQueue(
-    private val storage: InventoryStorage,
+    private val storage: ListStorage,
     scope: CoroutineScope,
     dispatcher: CoroutineDispatcher = Dispatchers.IO
 ) {
@@ -36,16 +36,16 @@ class SaveQueue(
         }
     }
 
-    suspend fun load(): Inventory = enqueue {
-        pending?.let { InventoryJson.read(JSONArray(it)) } ?: storage.load()
+    suspend fun load(): ListData = enqueue {
+        pending?.let { ListJson.read(JSONArray(it)) } ?: storage.load()
     }
 
     /** A restore succeeds only on its own write. Never retry a rejected backup as a normal edit. */
-    suspend fun restore(snapshot: String): Inventory = enqueue {
-        val inventory = InventoryJson.read(JSONArray(snapshot))
-        storage.save(InventoryJson.write(inventory))
+    suspend fun restore(snapshot: String): ListData = enqueue {
+        val lists = ListJson.read(JSONArray(snapshot))
+        storage.save(ListJson.write(lists))
         setPending(null)
-        inventory
+        lists
     }
 
     fun save(snapshot: String) {

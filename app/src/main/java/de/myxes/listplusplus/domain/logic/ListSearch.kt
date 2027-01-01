@@ -1,13 +1,13 @@
 package de.myxes.listplusplus.domain.logic
 
 import de.myxes.listplusplus.domain.model.HistoryEntry
-import de.myxes.listplusplus.domain.model.Inventory
 import de.myxes.listplusplus.domain.model.Item
+import de.myxes.listplusplus.domain.model.ListData
 import de.myxes.listplusplus.domain.model.Tag
 import java.time.format.DateTimeFormatter
 
 /** An index of all names, tags and comments. It stores nothing, the last search terms are kept in the settings. */
-class InventorySearch(inventory: Inventory) {
+class ListSearch(lists: ListData) {
     /** A matching note or appointment of [item]. [excerpt] starts shortly before the first match. */
     data class Comment(val item: Item, val excerpt: String)
 
@@ -21,9 +21,9 @@ class InventorySearch(inventory: Inventory) {
     private class Note(val entry: HistoryEntry, val text: String)
     private class Row(val item: Item, val name: String, val tags: List<String>, val notes: List<Note>)
 
-    private val tags = inventory.tags.toList()
-    private val rows = inventory.items.map { item ->
-        Row(item, item.name.lowercase(), inventory.tagsOf(item).map { it.name }, item.history.asReversed().map(::index))
+    private val tags = lists.tags.toList()
+    private val rows = lists.items.map { item ->
+        Row(item, item.name.lowercase(), lists.tagsOf(item).map { it.name }, item.history.asReversed().map(::index))
     }
 
     // Appointments are also found by the other ways to write their date.

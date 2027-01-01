@@ -1,12 +1,12 @@
-package de.myxes.listplusplus.data.inventory
+package de.myxes.listplusplus.data.lists
 
 import de.myxes.listplusplus.data.legacy.LegacyDocument
 import de.myxes.listplusplus.domain.logic.comment
 import de.myxes.listplusplus.domain.model.Appointment
 import de.myxes.listplusplus.domain.model.HistoryEntry
-import de.myxes.listplusplus.domain.model.Inventory
 import de.myxes.listplusplus.domain.model.Item
 import de.myxes.listplusplus.domain.model.ItemList
+import de.myxes.listplusplus.domain.model.ListData
 import de.myxes.listplusplus.domain.model.Packing
 import de.myxes.listplusplus.domain.model.Repeat
 import de.myxes.listplusplus.domain.model.Tag
@@ -18,10 +18,10 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 
 /**
- * The stored JSON document: an array of a header with the inventory and its tags, and an object
+ * The stored JSON document: an array of a header with all items and the tags, and an object
  * with all items. Writing always uses the newest version, older ones are read by [LegacyDocument].
  */
-object InventoryJson {
+object ListJson {
     private const val VERSION = 3
 
     fun isCurrent(document: JSONArray): Boolean = document.getJSONObject(0).let { header ->
@@ -29,33 +29,33 @@ object InventoryJson {
     }
 
     /** Reads a document of any version and rejects it if anything in it contradicts itself. */
-    fun read(document: JSONArray): Inventory =
+    fun read(document: JSONArray): ListData =
         if (isCurrent(document)) readTags(document) else LegacyDocument.read(document)
 
     /** Reads a document with tags, which exist since version 2. */
-    internal fun readTags(document: JSONArray): Inventory {
+    internal fun readTags(document: JSONArray): ListData {
         val items = readItems(document)
         val header = document.getJSONObject(0)
         require(header.getInt("version") in 2..VERSION && !header.has("categories"))
 
         val main = header.getJSONObject("inventory")
-        val inventory = Inventory(main.getString("name"))
-        require(main.getString("id") == inventory.id)
-        inventory.reserveIds(main.optInt("nextItemId", 0))
+        val lists = ListData(main.getString("name"))
+        require(main.getString("id") == lists.id)
+        lists.reserveIds(main.optInt("nextItemId", 0))
         val all = readMembers(main, items)
         require(all.size == items.size)
-        all.forEach { inventory.add(it) }
-        inventory.readArrangement(main)
+        all.forEach { lists.add(it) }
+        lists.readArrangement(main)
 
-        val ids = hashSetOf(inventory.id)
+        val ids = hashSetOf(lists.id)
         for (row in header.getJSONArray("tags").objects()) {
             val tag = Tag(row.getString("name"), row.getString("id"))
             require(tag.id.isNotBlank() && tag.name.isNotBlank() && ids.add(tag.id))
-            inventory.add(tag)
+            lists.add(tag)
             readMembers(row, items).forEach(tag::link)
             tag.readArrangement(row)
         }
-        return inventory
+        return lists
     }
 
     private fun ItemList.readArrangement(row: JSONObject) {
@@ -122,12 +122,12 @@ object InventoryJson {
         throw IllegalArgumentException("Invalid entry date", e)
     }
 
-    fun write(inventory: Inventory): String {
+    fun write(lists: ListData): String {
         val header = JSONObject()
             .put("version", VERSION)
-            .put("inventory", writeList(inventory).put("nextItemId", inventory.nextItemId))
-            .put("tags", JSONArray(inventory.tags.map(::writeList)))
-        val items = JSONArray(inventory.members.sortedBy { it.id.toInt() }.map(::writeItem))
+            .put("inventory", writeList(lists).put("nextItemId", lists.nextItemId))
+            .put("tags", JSONArray(lists.tags.map(::writeList)))
+        val items = JSONArray(lists.members.sortedBy { it.id.toInt() }.map(::writeItem))
         return JSONArray().put(header).put(JSONObject().put("items", items)).toString()
     }
 

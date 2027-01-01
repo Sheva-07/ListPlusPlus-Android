@@ -1,8 +1,8 @@
 package de.myxes.listplusplus.data.legacy
 
-import de.myxes.listplusplus.data.inventory.InventoryFiles
+import de.myxes.listplusplus.data.lists.ListFiles
 import de.myxes.listplusplus.domain.logic.comment
-import de.myxes.listplusplus.domain.model.Inventory
+import de.myxes.listplusplus.domain.model.ListData
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -27,9 +27,9 @@ class LegacyImportTest {
         }
     }
 
-    private fun load(text: String?): Inventory {
+    private fun load(text: String?): ListData {
         val import = LegacyImport(Old(text, old), private.resolve("photos"))
-        return InventoryFiles(private, firstDocument = import::document).load()
+        return ListFiles(private, firstDocument = import::document).load()
     }
 
     @Test fun oldDataIsImportedWithCopiesOfItsPhotos() {
@@ -54,7 +54,7 @@ class LegacyImportTest {
         assertEquals(listOf("a.jpg", "1_a.jpg", "a.jpg"), paths.map { File(it).name })
     }
 
-    @Test fun withoutOldDataTheInventoryIsEmpty() {
+    @Test fun withoutOldDataTheListsAreEmpty() {
         assertTrue(load(null).items.isEmpty())
         assertFalse(private.exists())
     }

@@ -6,7 +6,7 @@ import de.myxes.listplusplus.ui.agenda.AgendaPreview
 import de.myxes.listplusplus.ui.agenda.AgendaScreen
 import de.myxes.listplusplus.ui.agenda.PastAgendaPreview
 import de.myxes.listplusplus.ui.preview.ScreenPreview
-import de.myxes.listplusplus.ui.preview.emptyPreviewInventory
+import de.myxes.listplusplus.ui.preview.emptyPreviewLists
 import org.koin.dsl.module
 
 @PreviewTest
@@ -22,6 +22,6 @@ fun AgendaPast() = PastAgendaPreview()
 @PreviewTest
 @Phone
 @Composable
-fun AgendaEmpty() = ScreenPreview(module { single { emptyPreviewInventory() } }) {
+fun AgendaEmpty() = ScreenPreview(module { single { emptyPreviewLists() } }) {
     AgendaScreen(onBack = {}, onOpenItem = {})
 }

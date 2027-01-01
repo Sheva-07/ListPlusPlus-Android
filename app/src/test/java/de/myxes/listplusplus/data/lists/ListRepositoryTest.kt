@@ -1,9 +1,9 @@
-package de.myxes.listplusplus.data.inventory
+package de.myxes.listplusplus.data.lists
 
 import app.cash.turbine.test
 import de.myxes.listplusplus.domain.logic.comment
 import de.myxes.listplusplus.domain.model.HistoryEntry
-import de.myxes.listplusplus.domain.model.Inventory
+import de.myxes.listplusplus.domain.model.ListData
 import de.myxes.listplusplus.testing.MemoryStorage
 import de.myxes.listplusplus.testing.read
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -16,20 +16,20 @@ import org.junit.jupiter.api.Test
 
 /** The state the screens observe. */
 @OptIn(ExperimentalCoroutinesApi::class)
-class InventoryRepositoryTest {
-    private val inventory = Inventory()
-    private val travel = inventory.createTag("Urlaub")
-    private val sport = inventory.createTag("Fitness")
-    private val shirt = inventory.createItem("Hemd", listOf(travel))
-    private val towel = inventory.createItem("Handtuch", listOf(travel, sport))
+class ListRepositoryTest {
+    private val lists = ListData()
+    private val travel = lists.createTag("Urlaub")
+    private val sport = lists.createTag("Fitness")
+    private val shirt = lists.createItem("Hemd", listOf(travel))
+    private val towel = lists.createItem("Handtuch", listOf(travel, sport))
 
-    private val storage = MemoryStorage(inventory)
+    private val storage = MemoryStorage(lists)
     private val writes get() = storage.writes
     private val chosen = mutableListOf<String>()
 
-    private fun TestScope.repository() = InventoryRepository(
+    private fun TestScope.repository() = ListRepository(
         SaveQueue(storage, backgroundScope, StandardTestDispatcher(testScheduler))
-    ) { chosen.add(it) }.also { it.open(inventory) }
+    ) { chosen.add(it) }.also { it.open(lists) }
 
     @Test fun filteringPublishesANewState() = runTest {
         val repository = repository()
@@ -64,7 +64,7 @@ class InventoryRepositoryTest {
         assertEquals(3, read(writes.single()).items.size)
     }
 
-    private val InventoryRepository.names get() = state.value!!.items.map { it.name }
+    private val ListRepository.names get() = state.value!!.items.map { it.name }
 
     @Test fun undoingAMoveRestoresTheOrderAsANewVersion() = runTest {
         val repository = repository()
@@ -130,9 +130,9 @@ class InventoryRepositoryTest {
     @Test fun tagsOfAnEntryAreReplacedInOneVersion() = runTest {
         val repository = repository()
         repository.assignTags(shirt.id, setOf(sport.id), setOf("urlaub", "Strand"))
-        assertEquals(listOf("Urlaub", "Fitness", "Strand"), inventory.tagsOf(shirt).map { it.name })
+        assertEquals(listOf("Urlaub", "Fitness", "Strand"), lists.tagsOf(shirt).map { it.name })
         repository.removeTagFromItem(shirt.id, travel.id)
-        assertEquals(listOf("Fitness", "Strand"), inventory.tagsOf(shirt).map { it.name })
+        assertEquals(listOf("Fitness", "Strand"), lists.tagsOf(shirt).map { it.name })
         // Nothing to remove, nothing to save.
         repository.removeTagFromItem(shirt.id, travel.id)
         runCurrent()

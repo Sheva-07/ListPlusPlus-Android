@@ -55,7 +55,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import de.myxes.listplusplus.R
-import de.myxes.listplusplus.domain.model.InventoryState
+import de.myxes.listplusplus.domain.model.ListState
 import de.myxes.listplusplus.ui.components.DialogButton
 import de.myxes.listplusplus.ui.edit.EditDialog
 import de.myxes.listplusplus.ui.edit.EditDialogState
@@ -72,7 +72,7 @@ private val ScrollSpeed = 280.dp
 /** The tag column, the entry column and the lines between them. */
 @Composable
 internal fun Board(
-    state: InventoryState,
+    state: ListState,
     board: BoardState,
     openSwipes: OpenSwipes,
     onEvent: (HomeEvent) -> Unit,

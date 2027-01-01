@@ -5,7 +5,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.tools.screenshot.PreviewTest
-import de.myxes.listplusplus.data.inventory.InventoryRepository
+import de.myxes.listplusplus.data.lists.ListRepository
 import de.myxes.listplusplus.ui.item.ItemPreview
 import de.myxes.listplusplus.ui.item.ItemScreen
 import de.myxes.listplusplus.ui.item.ItemViewModelApi
@@ -63,7 +63,7 @@ fun ItemTagSearch() = ScreenPreview { Tags(initialQuery = "Fi") }
 fun ItemAddPhoto() = ScreenPreview {
     ItemAlone()
     val add = rememberAddPhoto(koinViewModel())
-    val id = koinInject<InventoryRepository>().entryNamed(PREVIEW_ENTRY)
+    val id = koinInject<ListRepository>().entryNamed(PREVIEW_ENTRY)
     LaunchedEffect(Unit) { add(id) }
 }
 

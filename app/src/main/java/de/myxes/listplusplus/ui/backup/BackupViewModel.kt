@@ -3,7 +3,7 @@ package de.myxes.listplusplus.ui.backup
 import androidx.lifecycle.viewModelScope
 import de.myxes.listplusplus.data.backup.BackupArchive
 import de.myxes.listplusplus.data.backup.BackupRepository
-import de.myxes.listplusplus.data.inventory.InventoryRepository
+import de.myxes.listplusplus.data.lists.ListRepository
 import de.myxes.listplusplus.data.settings.SettingsRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,7 +15,7 @@ import java.io.File
 
 class BackupViewModel(
     private val backups: BackupRepository,
-    private val inventory: InventoryRepository,
+    private val lists: ListRepository,
     private val settings: SettingsRepository
 ) : BackupViewModelApi() {
     private val _state = MutableStateFlow<BackupState>(BackupState.Idle)
@@ -26,14 +26,14 @@ class BackupViewModel(
     override fun onEvent(event: BackupEvent) {
         when (event) {
             BackupEvent.Create -> run(failed = { BackupState.Failed(it is BackupArchive.MissingPhoto) }) {
-                BackupState.Ready(backups.create(inventory.snapshot()))
+                BackupState.Ready(backups.create(lists.snapshot()))
             }
             is BackupEvent.Inspect -> run(failed = { BackupState.RestoreFailed() }) {
                 val file = backups.receive(event.uri)
-                BackupState.Preview(file, backups.summarize(file), inventory.state.value?.totalCount ?: 0)
+                BackupState.Preview(file, backups.summarize(file), lists.state.value?.totalCount ?: 0)
             }
             is BackupEvent.Restore -> run(failed = { BackupState.RestoreFailed(event.file) }) {
-                inventory.open(backups.restore(event.file))
+                lists.open(backups.restore(event.file))
                 BackupState.Restored
             }
             is BackupEvent.SaveTo -> run(failed = { BackupState.ExportFailed(event.file) }) {

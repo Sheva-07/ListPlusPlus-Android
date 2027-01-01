@@ -1,17 +1,17 @@
 package de.myxes.listplusplus.domain.logic
 
-import de.myxes.listplusplus.domain.model.Inventory
 import de.myxes.listplusplus.domain.model.Item
 import de.myxes.listplusplus.domain.model.ItemList
+import de.myxes.listplusplus.domain.model.ListData
 import de.myxes.listplusplus.domain.model.Tag
 
 /** The tags chosen as a filter, and what is shown because of them. None of it is stored. */
-class TagFilter(val inventory: Inventory) {
+class TagFilter(val lists: ListData) {
     private val selected = linkedSetOf<Tag>()
     val active get() = selected.toList()
 
-    /** The list whose order is shown and changed: the first chosen tag, or the whole inventory. */
-    val primary: ItemList get() = selected.firstOrNull() ?: inventory
+    /** The list whose order is shown and changed: the first chosen tag, or the list of all items. */
+    val primary: ItemList get() = selected.firstOrNull() ?: lists
 
     /** A tag kept first in the tag column, even without matches, until the filter changes. */
     var pinned: Tag? = null
@@ -23,7 +23,7 @@ class TagFilter(val inventory: Inventory) {
     }
 
     fun toggle(tag: Tag) {
-        require(tag in inventory.tags)
+        require(tag in lists.tags)
         pinned = null
         if (!selected.add(tag)) selected.remove(tag)
     }
@@ -66,7 +66,7 @@ class TagFilter(val inventory: Inventory) {
      */
     fun suggestions(uses: Map<String, Int>): Map<Tag, Int> {
         val scope = if (selected.isEmpty()) null else visible().toHashSet()
-        val counts = inventory.tags
+        val counts = lists.tags
             .filterNot { it in selected }
             .associateWith { tag -> if (scope == null) tag.members.size else tag.members.count { it in scope } }
         return counts.keys

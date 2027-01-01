@@ -2,7 +2,7 @@ package de.myxes.listplusplus.domain.model
 
 import java.util.UUID
 
-/** Items in an order that the user can change: the whole inventory or the items of one tag. */
+/** Items in an order that the user can change: all items or the items of one tag. */
 sealed class ItemList(var name: String) {
     abstract val id: String
 
@@ -30,7 +30,7 @@ sealed class ItemList(var name: String) {
         order.addAll(ids)
     }
 
-    /** Items are added and removed through [Inventory], which keeps all lists consistent. */
+    /** Items are added and removed through [ListData], which keeps all lists consistent. */
     internal fun link(item: Item) {
         added.add(item)
     }
@@ -48,7 +48,7 @@ data class Packing(val enabled: Boolean, val itemIds: List<String>)
 class Tag(name: String, override val id: String = UUID.randomUUID().toString()) : ItemList(name)
 
 /** Everything the user has stored: all items and all tags. An item can have any number of tags, or none. */
-class Inventory(name: String = "Main") : ItemList(name) {
+class ListData(name: String = "Main") : ItemList(name) {
     override val id get() = ID
 
     private val allTags = mutableListOf<Tag>()
@@ -82,7 +82,7 @@ class Inventory(name: String = "Main") : ItemList(name) {
         allTags.add(tag)
     }
 
-    /** Its items stay in the inventory. */
+    /** Its items are kept. */
     fun remove(tag: Tag) {
         allTags.remove(tag)
     }

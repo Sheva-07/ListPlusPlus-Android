@@ -3,11 +3,11 @@ package de.myxes.listplusplus.ui.search
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import app.cash.turbine.test
-import de.myxes.listplusplus.data.inventory.InventoryRepository
-import de.myxes.listplusplus.data.inventory.SaveQueue
+import de.myxes.listplusplus.data.lists.ListRepository
+import de.myxes.listplusplus.data.lists.SaveQueue
 import de.myxes.listplusplus.data.settings.SettingsRepository
 import de.myxes.listplusplus.domain.model.HistoryEntry
-import de.myxes.listplusplus.domain.model.Inventory
+import de.myxes.listplusplus.domain.model.ListData
 import de.myxes.listplusplus.testing.MemoryPreferences
 import de.myxes.listplusplus.testing.MemoryStorage
 import kotlinx.coroutines.CoroutineScope
@@ -31,22 +31,22 @@ class SearchViewModelTest {
     @BeforeEach fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
     @AfterEach fun tearDown() = Dispatchers.resetMain()
 
-    private fun TestScope.repository(inventory: Inventory) = InventoryRepository(
-        SaveQueue(MemoryStorage(inventory), backgroundScope, UnconfinedTestDispatcher(testScheduler))
-    ).also { it.open(inventory) }
+    private fun TestScope.repository(lists: ListData) = ListRepository(
+        SaveQueue(MemoryStorage(lists), backgroundScope, UnconfinedTestDispatcher(testScheduler))
+    ).also { it.open(lists) }
 
-    private fun TestScope.model(repository: InventoryRepository) = SearchViewModel(
+    private fun TestScope.model(repository: ListRepository) = SearchViewModel(
         repository, settings, CoroutineScope(UnconfinedTestDispatcher(testScheduler)), SavedStateHandle()
     )
 
     @Test fun everyEntryIsListedOnceAndNamesStartingWithTheQueryComeFirst() = runTest {
-        val inventory = Inventory()
-        inventory.createItem("Mineralwasser")
-        inventory.createItem("Wasser").history.add(HistoryEntry("Wasser ohne Kohlensäure"))
-        val lab = inventory.createItem("Labor")
+        val lists = ListData()
+        lists.createItem("Mineralwasser")
+        lists.createItem("Wasser").history.add(HistoryEntry("Wasser ohne Kohlensäure"))
+        val lab = lists.createItem("Labor")
         lab.history.add(HistoryEntry("Nur Wasser"))
         lab.history.add(HistoryEntry("Viel Wasser trinken"))
-        val model = model(repository(inventory))
+        val model = model(repository(lists))
 
         model.uiState.test {
             awaitItem()
@@ -58,10 +58,10 @@ class SearchViewModelTest {
         }
     }
 
-    @Test fun resultsFollowTheQueryAndTheInventory() = runTest {
-        val inventory = Inventory()
-        inventory.createItem("Ladekabel")
-        val repository = repository(inventory)
+    @Test fun resultsFollowTheQueryAndTheLists() = runTest {
+        val lists = ListData()
+        lists.createItem("Ladekabel")
+        val repository = repository(lists)
         val model = model(repository)
 
         model.uiState.test {
@@ -74,7 +74,7 @@ class SearchViewModelTest {
     }
 
     @Test fun aTermIsRememberedOnceTheUserIsDoneWithIt() = runTest {
-        val model = model(repository(Inventory()))
+        val model = model(repository(ListData()))
         model.recent.test {
             assertEquals(emptyList<String>(), awaitItem())
             for (typed in listOf("A", "Ak", "Akk", "Akku")) model.search(typed)
@@ -86,7 +86,7 @@ class SearchViewModelTest {
 
     @Test fun closingTheSearchRemembersItsTerm() = runTest {
         val screen = ViewModelStore()
-        val model = model(repository(Inventory())).also { screen.put("search", it) }
+        val model = model(repository(ListData())).also { screen.put("search", it) }
         model.search("Handtuch")
         assertEquals(emptyList<String>(), settings.recentSearches.first())
         screen.clear()

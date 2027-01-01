@@ -7,7 +7,7 @@ import de.myxes.listplusplus.ui.home.HomeMenu
 import de.myxes.listplusplus.ui.home.HomePreview
 import de.myxes.listplusplus.ui.home.HomeScreen
 import de.myxes.listplusplus.ui.preview.ScreenPreview
-import de.myxes.listplusplus.ui.preview.emptyPreviewInventory
+import de.myxes.listplusplus.ui.preview.emptyPreviewLists
 import org.koin.dsl.module
 
 @PreviewTest
@@ -23,7 +23,7 @@ fun HomeFiltered() = FilteredHomePreview()
 @PreviewTest
 @Phone
 @Composable
-fun HomeEmpty() = ScreenPreview(module { single { emptyPreviewInventory() } }) { HomeWith() }
+fun HomeEmpty() = ScreenPreview(module { single { emptyPreviewLists() } }) { HomeWith() }
 
 @PreviewTest
 @Phone
