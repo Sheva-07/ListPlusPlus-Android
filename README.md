@@ -4,7 +4,11 @@
 
 [![Prüfungen](https://github.com/Sheva-07/ListPlusPlus-Android/actions/workflows/checks.yml/badge.svg?branch=master)](https://github.com/Sheva-07/ListPlusPlus-Android/actions/workflows/checks.yml)
 
-Eine Android-App für Listen, bei der ein Eintrag zu mehreren Tags gehören kann. Linien zeigen, was womit verbunden ist. Dazu kommen Kommentare mit Terminen und Telefonnummern, Fotos, eine Agenda, eine Suche und Sicherungen als ZIP-Datei.
+Eine Android-App mit zwei Listen, die per Drag-and-drop zusammenarbeiten: Ich ziehe einen Eintrag auf einen Tag, und eine farbige Linie zeigt, dass beide zusammengehören.
+
+<img src="docs/drag-and-drop.gif" width="280" alt="Der Eintrag „Jacke“ wird auf den Tag „Camping“ gezogen. Danach verbindet eine Linie die beiden.">
+
+Ein Eintrag kann zu mehreren Tags gehören. Dazu kommen Kommentare mit Terminen und Telefonnummern, Fotos, eine Agenda, eine Suche und Sicherungen als ZIP-Datei.
 
 List++ entwickle ich seit 2019 privat, zuerst in Java mit XML-Layouts, heute vollständig in Kotlin und Compose. Seit Dezember 2026 ist der Code öffentlich.
 
@@ -14,7 +18,7 @@ List++ entwickle ich seit 2019 privat, zuerst in Java mit XML-Layouts, heute vol
 | **Kommentar** | **Agenda** | **Suche** |
 | <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/CommentScreenshotsKt/Comment_0e5f423e_0.png" width="190" alt="Kommentar"> | <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/AgendaScreenshotsKt/Agenda_0e5f423e_0.png" width="190" alt="Agenda"> | <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/SearchScreenshotsKt/Search_0e5f423e_0.png" width="190" alt="Suche"> |
 
-Die Bilder zeigen erfundene Testdaten und stammen aus den Screenshot-Tests. Sie entsprechen deshalb immer dem aktuellen Stand. Alle weiteren stehen unter [Alle Ansichten](#alle-ansichten).
+Alle Bilder zeigen erfundene Daten. Die Standbilder stammen aus den Screenshot-Tests und entsprechen deshalb immer dem aktuellen Stand. Alle weiteren stehen unter [Alle Ansichten](#alle-ansichten).
 
 ## Technik
 
