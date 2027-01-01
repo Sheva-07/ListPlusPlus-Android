@@ -4,7 +4,11 @@
 
 [![Checks](https://github.com/Sheva-07/ListPlusPlus-Android/actions/workflows/checks.yml/badge.svg?branch=master)](https://github.com/Sheva-07/ListPlusPlus-Android/actions/workflows/checks.yml)
 
-An Android app for lists in which an entry can belong to several tags. Lines show what is connected to what. There are also comments with appointments and phone numbers, photos, an agenda, a search and backups as ZIP files.
+An Android app with two lists that work together through drag and drop: I drag an entry onto a tag, and a colored line shows that the two belong together.
+
+<img src="docs/drag-and-drop.gif" width="280" alt="The entry “Jacke” is dragged onto the tag “Camping”. Then a line connects the two.">
+
+An entry can belong to several tags. There are also comments with appointments and phone numbers, photos, an agenda, a search and backups as ZIP files.
 
 I have been developing List++ in my own time since 2019, first in Java with XML layouts, now entirely in Kotlin and Compose. The code has been public since December 2026.
 
@@ -14,7 +18,7 @@ I have been developing List++ in my own time since 2019, first in Java with XML 
 | **Comment** | **Agenda** | **Search** |
 | <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/CommentScreenshotsKt/Comment_0e5f423e_0.png" width="190" alt="Comment"> | <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/AgendaScreenshotsKt/Agenda_0e5f423e_0.png" width="190" alt="Agenda"> | <img src="app/src/screenshotTestDefaultDebug/reference/de/myxes/listplusplus/SearchScreenshotsKt/Search_0e5f423e_0.png" width="190" alt="Search"> |
 
-The user interface is in German. The pictures show invented test data and come from the screenshot tests, so they always match the current state. The others are under [All views](#all-views).
+The user interface is in German. All pictures show invented data. The still images come from the screenshot tests, so they always match the current state. The others are under [All views](#all-views).
 
 ## Technology
 
