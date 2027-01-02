@@ -87,6 +87,7 @@ fun HomeScreen(
     openMenu: HomeMenu? = null
 ) {
     val state = model.state.collectAsStateWithLifecycle().value ?: return
+    val showConnections by model.showConnections.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val tagList = rememberLazyListState()
     val entryList = rememberLazyListState()
@@ -144,7 +145,7 @@ fun HomeScreen(
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
-            HomeTopBar(state, backup, model::onEvent, onOpenAgenda, menuOpen = openMenu == HomeMenu.MORE)
+            HomeTopBar(state, showConnections, backup, model::onEvent, onOpenAgenda, menuOpen = openMenu == HomeMenu.MORE)
             if (state.activeTags.isNotEmpty()) {
                 FilterBar(
                     state.activeTags,
@@ -156,6 +157,7 @@ fun HomeScreen(
                 state = state,
                 board = board,
                 openSwipes = openSwipes,
+                showConnections = showConnections,
                 onEvent = model::onEvent,
                 onOpenItem = onOpenItem,
                 // Leave the filter, keep the tag on top of the tag column and point at it.
@@ -205,6 +207,7 @@ fun HomeScreen(
 @Composable
 private fun HomeTopBar(
     state: ListState,
+    showConnections: Boolean,
     backup: BackupActions,
     onEvent: (HomeEvent) -> Unit,
     onOpenAgenda: () -> Unit,
@@ -254,7 +257,7 @@ private fun HomeTopBar(
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.connection_lines)) },
                     leadingIcon = { Icon(painterResource(R.drawable.ic_menu_lines), null) },
-                    trailingIcon = { Checkbox(state.showConnections, onCheckedChange = null) },
+                    trailingIcon = { Checkbox(showConnections, onCheckedChange = null) },
                     onClick = close { onEvent(HomeEvent.ToggleConnections) }
                 )
                 HorizontalDivider()

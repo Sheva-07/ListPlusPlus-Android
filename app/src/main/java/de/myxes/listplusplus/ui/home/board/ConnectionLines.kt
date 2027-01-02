@@ -41,16 +41,22 @@ private fun rows(list: LazyListState, bounds: Rect, textHalf: Float): List<Visib
         else Visible(info.index, info.key as String, bounds.top + center)
     }
 
-/** The curves between the tag column and the entry column. */
+/** The curves between the tag column and the entry column. [colors] are positions in the palette by tag ID. */
 @Composable
-internal fun ConnectionLines(board: BoardState, tags: List<TagSummary>, entries: List<EntrySummary>, modifier: Modifier = Modifier) {
+internal fun ConnectionLines(
+    board: BoardState,
+    tags: List<TagSummary>,
+    entries: List<EntrySummary>,
+    colors: Map<String, Int>,
+    modifier: Modifier = Modifier
+) {
     val measurer = rememberTextMeasurer()
     val byId = remember(tags) { tags.associateBy { it.id } }
     Canvas(modifier) {
         val left = board.tagBounds
         val right = board.entryBounds
         if (left.isEmpty || right.isEmpty) return@Canvas
-        Lines(this, measurer, board, tags, byId, board.preview ?: entries).draw(left, right)
+        Lines(this, measurer, board, tags, byId, board.preview ?: entries, colors).draw(left, right)
     }
 }
 
@@ -60,7 +66,8 @@ private class Lines(
     private val board: BoardState,
     private val tags: List<TagSummary>,
     private val byId: Map<String, TagSummary>,
-    private val entries: List<EntrySummary>
+    private val entries: List<EntrySummary>,
+    private val colors: Map<String, Int>
 ) {
     private val density = scope.density
 
@@ -128,7 +135,7 @@ private class Lines(
         )
     }
 
-    private fun color(tag: TagSummary) = ListColors.line(tag.colorIndex)
+    private fun color(tag: TagSummary) = ListColors.line(colors.getValue(tag.id))
 
     private fun endpoint(bounds: Rect, row: Visible, index: Int = 0, count: Int = 1): Float {
         val room = minOf(row.center - bounds.top, bounds.bottom - row.center) - 3.2f * density
