@@ -1,5 +1,6 @@
 package de.myxes.listplusplus.ui.home
 
+import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import de.myxes.listplusplus.data.lists.ListRepository
 import de.myxes.listplusplus.data.lists.SaveQueue
@@ -25,7 +26,7 @@ class HomeViewModelTest {
     private fun TestScope.model(): HomeViewModel {
         val saves = SaveQueue(MemoryStorage(stored), backgroundScope, UnconfinedTestDispatcher(testScheduler))
         lists = ListRepository(saves).apply { open(stored) }
-        return HomeViewModel(lists)
+        return HomeViewModel(lists, SavedStateHandle())
     }
 
     private val HomeViewModel.names get() = state.value!!.items.map { it.name }
@@ -41,6 +42,16 @@ class HomeViewModelTest {
             model.onEvent(HomeEvent.UndoMove)
             assertEquals(listOf("Hemd", "Handtuch"), model.names)
         }
+    }
+
+    @Test fun hidingTheLinesDoesNotTouchTheLists() = runTest {
+        val model = model()
+        val before = model.state.value
+        model.onEvent(HomeEvent.ToggleConnections)
+        assertFalse(model.showConnections.value)
+        assertSame(before, model.state.value)
+        model.onEvent(HomeEvent.ToggleConnections)
+        assertTrue(model.showConnections.value)
     }
 
     @Test fun hiddenRowsAreNoLongerSwipedOpen() = runTest {

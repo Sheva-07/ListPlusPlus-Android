@@ -19,6 +19,9 @@ abstract class HomeViewModelApi : ViewModel() {
     /** Null until the lists are loaded. */
     abstract val state: StateFlow<ListState?>
 
+    /** Whether the lines between the two columns are shown. */
+    abstract val showConnections: StateFlow<Boolean>
+
     /** Emits once for every reordered entry, which can be undone for a moment. */
     abstract val moved: Flow<Unit>
 

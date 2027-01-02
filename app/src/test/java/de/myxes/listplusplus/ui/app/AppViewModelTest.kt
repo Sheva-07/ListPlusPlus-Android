@@ -1,5 +1,6 @@
 package de.myxes.listplusplus.ui.app
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import de.myxes.listplusplus.data.lists.ListRepository
 import de.myxes.listplusplus.data.lists.SaveQueue
@@ -50,7 +51,7 @@ class AppViewModelTest {
         assertFalse(edit.submitTag(null, "Sport"))
         edit.removeItem(shirt.id)
         edit.removeTag(travel.id)
-        val home = HomeViewModel(lists)
+        val home = HomeViewModel(lists, SavedStateHandle())
         home.onEvent(HomeEvent.ToggleConnections)
         home.onEvent(HomeEvent.PinTag(travel.id))
         home.onEvent(HomeEvent.UndoMove)

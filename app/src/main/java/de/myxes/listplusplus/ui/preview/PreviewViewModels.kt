@@ -39,12 +39,13 @@ import java.time.LocalDateTime
 
 internal class PreviewHomeViewModel(private val lists: ListRepository) : HomeViewModelApi() {
     override val state = lists.state
+    override val showConnections = MutableStateFlow(true)
     override val moved = emptyFlow<Unit>()
 
     override fun onEvent(event: HomeEvent) = when (event) {
         is HomeEvent.ToggleTag -> lists.toggle(event.id)
         is HomeEvent.PinTag -> lists.pin(event.id)
-        HomeEvent.ToggleConnections -> lists.toggleConnections()
+        HomeEvent.ToggleConnections -> showConnections.value = !showConnections.value
         else -> Unit
     }
 }

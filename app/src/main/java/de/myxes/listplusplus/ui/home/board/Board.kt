@@ -75,6 +75,7 @@ internal fun Board(
     state: ListState,
     board: BoardState,
     openSwipes: OpenSwipes,
+    showConnections: Boolean,
     onEvent: (HomeEvent) -> Unit,
     onOpenItem: (String) -> Unit,
     onPin: (String) -> Unit,
@@ -88,6 +89,8 @@ internal fun Board(
     val hasTags = state.tags.isNotEmpty()
     val hasEntries = state.items.isNotEmpty()
     val origin = remember { BoardOrigin() }
+    val lineColors = rememberLineColors()
+    val colors = remember(state.allTags) { lineColors.of(state.allTags) }
     AutoScroll(board)
 
     BoxWithConstraints(
@@ -103,8 +106,8 @@ internal fun Board(
         val rows = (space / 56.dp).roundToInt().coerceAtMost((space / 52.dp).toInt())
         fun rowHeight(count: Int): Dp = if (rows > 0 && count >= rows) space / rows else 56.dp
 
-        if (state.showConnections && hasTags && hasEntries) {
-            ConnectionLines(board, state.tags, state.items, Modifier.fillMaxSize())
+        if (showConnections && hasTags && hasEntries) {
+            ConnectionLines(board, state.tags, state.items, colors, Modifier.fillMaxSize())
         }
 
         val tagColumn = Modifier.padding(start = 12.dp, top = 4.dp).width(leftWidth)

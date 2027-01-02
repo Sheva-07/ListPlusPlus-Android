@@ -160,12 +160,4 @@ class ListRepositoryTest {
         assertEquals(1, writes.size)
         assertEquals("Bügeln", storage.saved().items.first().comment)
     }
-
-    @Test fun tagsKeepTheirLineColorWhenTheOrderChanges() = runTest {
-        val repository = repository()
-        val colors = repository.state.value!!.tags.associate { it.name to it.colorIndex }
-        repository.removeItem(towel.id)
-        repository.toggle(travel.id)
-        repository.state.value!!.allTags.forEach { assertEquals(colors[it.name], it.colorIndex) }
-    }
 }

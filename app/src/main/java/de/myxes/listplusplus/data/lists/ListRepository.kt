@@ -36,10 +36,8 @@ class ListRepository(
 
     private var filter: TagFilter? = null
     private val selection get() = checkNotNull(filter) { "No lists are loaded" }
-    private var showConnections = true
     private var tagUses = emptyMap<String, Int>()
     private var revision = 0L
-    private val colors = mutableMapOf<String, Int>()
     /** The list that was reordered last, with the order it had before. */
     private var orderBeforeMove: Pair<ItemList, List<String>>? = null
 
@@ -240,11 +238,6 @@ class ListRepository(
         refresh()
     }
 
-    fun toggleConnections() {
-        showConnections = !showConnections
-        refresh()
-    }
-
     private fun persist() {
         saves.save(snapshot())
         refresh()
@@ -254,15 +247,13 @@ class ListRepository(
         val filter = filter ?: return
         val lists = filter.lists
         val active = filter.active
-        lists.tags.forEach { tag -> if (tag.id !in colors) colors[tag.id] = colors.size }
         fun Tag.summary(count: Int = members.size) = TagSummary(
             id = id,
             name = name,
             itemIds = members.mapTo(hashSetOf()) { it.id },
             count = count,
             pinned = this === filter.pinned,
-            active = this in active,
-            colorIndex = colors.getValue(id)
+            active = this in active
         )
         val now = LocalDateTime.now(clock)
         val tomorrow = now.toLocalDate().plusDays(1)
@@ -273,7 +264,6 @@ class ListRepository(
             allTags = lists.tags.map { it.summary() },
             items = filter.visible().map { EntrySummary(it.id, it.name) },
             totalCount = lists.items.size,
-            showConnections = showConnections,
             appointmentSoon = appointments(lists.items, Period.UPCOMING, now).any { !it.slot.date.isAfter(tomorrow) }
         )
     }

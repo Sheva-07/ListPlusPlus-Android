@@ -75,6 +75,8 @@ Die App folgt MVVM. `ui` kennt `domain` und `data`, `data` kennt `domain`, `doma
 3. Die Oberfläche liest ihn mit `collectAsStateWithLifecycle`.
 4. `SaveQueue` schreibt den neuen Stand im Hintergrund.
 
+Was nur die Anzeige betrifft, bleibt in `ui`: Ob die Linien zu sehen sind, weiß `HomeViewModel`, ihre Farben merkt sich `ui/home/board/LineColors.kt`.
+
 ## ViewModel-APIs und Vorschau
 
 Jedes ViewModel hat eine abstrakte Klasse als API, zum Beispiel `AgendaViewModelApi` für `AgendaViewModel`. Die Composables fragen Koin nur nach der API. `di/AppModule.kt` bindet das echte ViewModel daran, `ui/preview/ScreenPreview.kt` eines mit erfundenen Daten. So zeigt Android Studio jeden Bildschirm als Compose Preview, ohne dass die App läuft. Die `@Preview`-Funktionen stehen jeweils am Ende der Datei des Bildschirms.

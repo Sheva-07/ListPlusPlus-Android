@@ -7,9 +7,7 @@ data class TagSummary(
     val itemIds: Set<String>,
     val count: Int = itemIds.size,
     val pinned: Boolean = false,
-    val active: Boolean = false,
-    /** Position in the line palette. A tag keeps it for as long as the app runs. */
-    val colorIndex: Int = 0
+    val active: Boolean = false
 )
 
 data class EntrySummary(val id: String, val name: String)
@@ -28,7 +26,6 @@ data class ListState(
     val allTags: List<TagSummary>,
     val items: List<EntrySummary>,
     val totalCount: Int,
-    val showConnections: Boolean,
     val appointmentSoon: Boolean
 ) {
     fun tagsOf(itemId: String) = allTags.filter { itemId in it.itemIds }
